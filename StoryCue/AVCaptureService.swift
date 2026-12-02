@@ -122,10 +122,14 @@ actor AVCaptureService: CaptureService {
         }
 
         session.beginConfiguration()
+        // Inputs added by THIS call, so a failure below detaches them and a later configure
+        // (SessionStore.retryCapture) starts clean instead of failing canAddInput.
+        var addedInputs: [AVCaptureInput] = []
         do {
             let videoInput = try AVCaptureDeviceInput(device: videoDevice)
             guard session.canAddInput(videoInput) else { throw CaptureServiceError.deviceUnavailable }
             session.addInput(videoInput)
+            addedInputs.append(videoInput)
         } catch let error as CaptureServiceError {
             session.commitConfiguration()
             throw error
@@ -141,6 +145,7 @@ actor AVCaptureService: CaptureService {
            let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
            session.canAddInput(audioInput) {
             session.addInput(audioInput)
+            addedInputs.append(audioInput)
             hasAudio = true
         }
 
@@ -150,6 +155,10 @@ actor AVCaptureService: CaptureService {
         // default it never set.
         output.movieFragmentInterval = CMTime(seconds: 10, preferredTimescale: 600)
         guard session.canAddOutput(output) else {
+            for input in addedInputs {
+                session.removeInput(input)
+            }
+            hasAudio = false
             session.commitConfiguration()
             throw CaptureServiceError.deviceUnavailable
         }

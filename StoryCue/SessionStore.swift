@@ -172,6 +172,28 @@ final class SessionStore {
         }
     }
 
+    /// True while retryCapture() is in flight; the unavailable overlay disables its button.
+    private(set) var isRetryingCapture = false
+
+    /// User-initiated retry from the "Camera unavailable" overlay. Single-flight, and only
+    /// meaningful from `.unavailable`. Rebuilds the session the same way the
+    /// .recreateCaptureSession effect does (a plain configureSession() would not clear
+    /// stale inputs).
+    func retryCapture() async {
+        guard captureAvailability == .unavailable, !isRetryingCapture else { return }
+        isRetryingCapture = true
+        defer { isRetryingCapture = false }
+        do {
+            try await capture.recreateSession()
+            captureAvailability = .ready
+            hasAudioInput = await capture.hasAudioInput
+        } catch CaptureServiceError.notAuthorized {
+            captureAvailability = .notAuthorized
+        } catch {
+            captureAvailability = .unavailable
+        }
+    }
+
     /// Launch-time crash recovery: publish every ledger entry still `.writing`, with
     /// whether its file actually exists on disk (size > 0). A file cut off by a crash is
     /// normally playable up to its last movie fragment; S2b shows it as "recovered" and
