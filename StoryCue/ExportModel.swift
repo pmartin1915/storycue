@@ -92,10 +92,27 @@ final class ExportModel {
     }
 
     /// Called when the share sheet closes (or the export sheet goes away while sharing).
+    /// `completed` is UIKit's verdict: true means the user saved or shared, false means they
+    /// cancelled and go back to the choices. `nil` means the sheet went away before UIKit
+    /// reported: Apple runs the completion handler after the activity view controller is
+    /// dismissed, so the SwiftUI binding (or onDisappear) can flip first. Wait briefly so a
+    /// real verdict wins, then treat a still-silent sheet as cancelled.
     /// A no-op unless the phase is `.sharing`, so two callers can't double-discard.
-    func shareDismissed() async {
+    func shareDismissed(completed: Bool?) async {
+        guard case .sharing = phase else { return }
+        var verdict = completed
+        if verdict == nil {
+            try? await Task.sleep(for: .milliseconds(500))
+            // Another caller may have settled the phase during the wait.
+            guard case .sharing = phase else { return }
+            verdict = false
+        }
         guard case let .sharing(result) = phase else { return }
-        phase = .finished(summary(for: result, destination: .files))
+        if verdict == true {
+            phase = .finished(summary(for: result, destination: .files))
+        } else {
+            phase = .choosing
+        }
         library.endExport(sessionID)
         await exporter.discard(result)
     }
