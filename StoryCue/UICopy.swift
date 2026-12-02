@@ -42,6 +42,7 @@ enum UICopy {
     static let next = "Next question"
     static let finish = "Finish"
     static let done = "Done"
+    static let doneDisabledHint = "Stop recording first."
 
     /// Quotes the line itself: by the recorder, nobody remembers it from the consent card.
     static var readAloudBanner: String { "First, have them read this aloud: \(readAloudCallout)" }
@@ -123,6 +124,8 @@ enum UICopy {
     static let recoveredExplainer = "Tellfolk closed while these were recording. They may end early. Keep them or delete them."
     static let recoveredUndecided = "Recovered after Tellfolk closed. It may end early."
     static let keep = "Keep"
+    static func keepAnswerLabel(_ counter: String) -> String { "Keep, \(counter)" }
+    static func deleteAnswerLabel(_ counter: String) -> String { "Delete answer, \(counter)" }
     static let deleteClip = "Delete answer"
     static let deleteClipConfirm = "Delete this answer? This can't be undone."
     static let deleteSession = "Delete recording"
@@ -155,6 +158,7 @@ enum UICopy {
     // MARK: - S2c: in-app playback, completion
 
     static let playAnswer = "Play answer"
+    static func playAnswerLabel(_ counter: String) -> String { "Play answer, \(counter)" }
     static let playbackUnavailable = "This answer can't be played. The file may be damaged or missing."
     static func completionTitle(_ n: Int) -> String {
         n == 1 ? "You recorded 1 answer" : "You recorded \(n) answers"

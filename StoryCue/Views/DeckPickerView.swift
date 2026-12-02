@@ -18,7 +18,7 @@ struct DeckPickerView: View {
                         DeckRowLabel(deckID: deck.id, title: deck.title) {
                             Text(UICopy.deckTeaser(deck.id))
                                 .font(.callout)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary)
                         }
                     }
                     .accessibilityLabel(
@@ -34,15 +34,9 @@ struct DeckPickerView: View {
                 NavigationLink {
                     LibraryView(model: model)
                 } label: {
-                    // While the library loads, a spinner says the button is on its way.
-                    HStack(spacing: DesignTokens.Spacing.xs) {
-                        if !model.library.isLoaded {
-                            ProgressView()
-                        }
-                        Text(UICopy.libraryButton)
-                    }
+                    // Always enabled: LibraryView shows placeholder rows while the library loads.
+                    Text(UICopy.libraryButton)
                 }
-                .disabled(!model.library.isLoaded)
                 .accessibilityIdentifier("libraryButton")
             }
         }
