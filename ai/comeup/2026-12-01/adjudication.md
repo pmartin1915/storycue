@@ -37,3 +37,5 @@ Rejected: none outright this pass. S15's `replaceCurrentItem(with: nil)` is fold
 | VF7 | Low-power look (solid fills, no countdown animation) under thermal strain | S-VF5 | burn-wizard design-system.css:290 | AnswerPlayerView, ConsentView | Not recommended: no measured cost |
 | VF8 | Bookmark a question to return to | O-VF1 | BoardBound question.tsx:272 | Recorder, SessionDetail | Not recommended: new feature, not polish |
 | VF9 | Quiet-haptics preference | O-VF2 | wilderness nativeHaptics.ts:45 (comment only) | Haptics + a settings screen that does not exist | Not recommended: iOS System Haptics already does this |
+
+**Perry's pick (2026-12-01, AskUserQuestion):** VF1, VF2, VF3, VF4, VF5 (he also ticked "None this pass", read as noise next to five explicit picks). Added instruction: "Make sure they all have working back buttons including homestead" -> new item D17: every Tellfolk screen has a working back route, proven by a UI test that walks each push and sheet and back.
