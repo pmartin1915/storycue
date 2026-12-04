@@ -42,6 +42,8 @@ actor MockCaptureService: CaptureService {
     func setStubAuthorizationDelay(_ seconds: Double) { stubAuthorizationDelay = seconds }
     private(set) var stubShutdownDelay: Double = 0
     func setStubShutdownDelay(_ seconds: Double) { stubShutdownDelay = seconds }
+    private(set) var stubRecreateDelay: Double = 0
+    func setStubRecreateDelay(_ seconds: Double) { stubRecreateDelay = seconds }
 
     // Unbounded buffering with the continuation created in init (not lazily on first
     // access), so simulate() calls made before a subscriber starts iterating are
@@ -104,6 +106,9 @@ actor MockCaptureService: CaptureService {
 
     func recreateSession() async throws {
         recreateCount += 1
+        if stubRecreateDelay > 0 {
+            try? await Task.sleep(for: .seconds(stubRecreateDelay))
+        }
         if let stubRecreateError {
             throw stubRecreateError
         }

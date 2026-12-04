@@ -529,6 +529,15 @@ struct RecorderView: View {
                 Text(UICopy.unavailableBody)
                     .font(.body)
                     .foregroundStyle(.white)
+                Button {
+                    Task { await store.retryCapture() }
+                } label: {
+                    Text(UICopy.tryAgain)
+                        .frame(maxWidth: .infinity)
+                }
+                .primaryAction()
+                .disabled(store.isRetryingCapture)
+                .accessibilityIdentifier("retryCapture")
             }
             .multilineTextAlignment(.center)
             .padding()
