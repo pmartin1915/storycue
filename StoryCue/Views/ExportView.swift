@@ -43,7 +43,7 @@ struct ExportView: View {
             case .running:
                 model.cancel()
             case .sharing:
-                Task { await model.shareDismissed() }
+                Task { await model.shareDismissed(completed: nil) }
             case .choosing, .finished, .failed:
                 break
             }
@@ -52,7 +52,7 @@ struct ExportView: View {
             isPresented: Binding(
                 get: { sharingResult != nil },
                 set: { isPresented in
-                    if !isPresented { Task { await model.shareDismissed() } }
+                    if !isPresented { Task { await model.shareDismissed(completed: nil) } }
                 }
             )
         ) {
@@ -64,8 +64,8 @@ struct ExportView: View {
 
     private func shareSheet(for result: ExportResult) -> some View {
         let model = self.model
-        return ShareSheet(items: result.files) {
-            Task { await model.shareDismissed() }
+        return ShareSheet(items: result.files) { completed in
+            Task { await model.shareDismissed(completed: completed) }
         }
     }
 
@@ -78,7 +78,7 @@ struct ExportView: View {
             running(done: done, total: total)
         case .sharing:
             // The share sheet is up; this is what shows behind it.
-            Text(UICopy.exporting(0, 0))
+            Text(UICopy.exportReadyToShare)
                 .font(.body)
         case let .finished(message):
             outcome(message, isFailure: false)

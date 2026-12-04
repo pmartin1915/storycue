@@ -26,6 +26,8 @@ enum UICopy {
     /// The read-aloud line as the consent card shows it, in curly quotes.
     static var readAloudCallout: String { "\u{201C}\(readAloudLine)\u{201D}" }
     static let privacyNote = "Recordings stay on this phone. Nothing is uploaded."
+    /// Permission priming (not part of the read-aloud line): says the system prompt comes next.
+    static let permissionPrimer = "Next, your iPhone will ask to use the camera and microphone."
     static let consentConfirm = "We're ready"
 
     static func questionCounter(_ i: Int, _ n: Int) -> String { "Question \(i + 1) of \(n)" }
@@ -136,6 +138,8 @@ enum UICopy {
     static let exportOneVideo = "One video"
     static let exportToFiles = "Save or share…"
     static let exportToPhotos = "Save to Photos"
+    /// Behind the share sheet: the export is done, the user picks where it goes.
+    static let exportReadyToShare = "Ready to save or share."
     static func exporting(_ done: Int, _ total: Int) -> String {
         total == 0 ? "Preparing…" : "Exporting \(done) of \(total)…"
     }
