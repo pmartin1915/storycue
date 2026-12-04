@@ -135,11 +135,13 @@ struct LibraryView: View {
                 }
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityLabel(UICopy.keepAnswerLabel(counter))
                 Button(UICopy.deleteClip, role: .destructive) {
                     pendingClipDelete = clip
                 }
                 .buttonStyle(.bordered)
                 .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityLabel(UICopy.deleteAnswerLabel(counter))
             }
         }
         .padding(.vertical, 4)

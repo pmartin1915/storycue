@@ -146,6 +146,7 @@ struct SessionDetailView: View {
 
     private func clipRow(_ clip: Clip, record: SessionRecord, isActive: Bool) -> some View {
         let position = record.questionPosition(for: clip.questionID)
+        let counter = position.map { UICopy.questionCounter($0.index, $0.count) }
         let hasKeptFailure = clip.segments.contains { $0.outcome == .failed(kept: true) }
         let undecided = clip.segments.filter { $0.outcome == nil }
         // The camera owns the audio session while its session is active, so a still-open
@@ -171,7 +172,7 @@ struct SessionDetailView: View {
                 }
                 if !isActive {
                     ForEach(undecided, id: \.id) { segment in
-                        undecidedControls(RecoveredClip(sessionID: sessionID, segment: segment))
+                        undecidedControls(RecoveredClip(sessionID: sessionID, segment: segment), counter: counter)
                     }
                 }
             }
@@ -184,13 +185,13 @@ struct SessionDetailView: View {
                         .frame(minWidth: 44, minHeight: 44)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel(UICopy.playAnswer)
+                .accessibilityLabel(counter.map(UICopy.playAnswerLabel) ?? UICopy.playAnswer)
             }
         }
         .padding(.vertical, 4)
     }
 
-    private func undecidedControls(_ clip: RecoveredClip) -> some View {
+    private func undecidedControls(_ clip: RecoveredClip, counter: String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(UICopy.recoveredUndecided)
                 .font(.caption)
@@ -203,11 +204,13 @@ struct SessionDetailView: View {
             }
             .buttonStyle(.bordered)
             .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityLabel(counter.map(UICopy.keepAnswerLabel) ?? UICopy.keep)
             Button(UICopy.deleteClip, role: .destructive) {
                 pendingClipDelete = clip
             }
             .buttonStyle(.bordered)
             .frame(maxWidth: .infinity, minHeight: 44)
+            .accessibilityLabel(counter.map(UICopy.deleteAnswerLabel) ?? UICopy.deleteClip)
         }
     }
 }

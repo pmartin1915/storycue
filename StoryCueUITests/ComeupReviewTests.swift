@@ -23,7 +23,7 @@ final class ComeupReviewTests: XCTestCase {
         guard waitForScreen(grandparentsSession, named: "comeup Recordings") else { return }
         grandparentsSession.tap()
 
-        let play = app.buttons["Play answer"].firstMatch
+        let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Play answer")).firstMatch
         guard waitForScreen(play, named: "comeup session detail play button") else { return }
         play.tap()
         let caption = app.buttons["playerCaption"].firstMatch

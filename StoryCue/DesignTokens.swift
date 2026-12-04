@@ -7,6 +7,7 @@ enum DesignTokens {
         static let m: CGFloat = 12
         static let l: CGFloat = 16
         static let xl: CGFloat = 24
+        static let xxl: CGFloat = 32
     }
     enum Radius {
         static let card: CGFloat = 12      // cards, banners, callouts
@@ -15,6 +16,10 @@ enum DesignTokens {
     enum Motion {                          // nothing over 0.5 s
         static let morph = Animation.spring(duration: 0.3)
         static let fade = Animation.easeOut(duration: 0.2)
+    }
+    enum Size {
+        static let handleWidth: CGFloat = 36   // the question card's drag-handle capsule
+        static let handleHeight: CGFloat = 5
     }
     enum RecordButton {
         static let outer: CGFloat = 72
