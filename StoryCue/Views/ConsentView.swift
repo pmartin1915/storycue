@@ -34,6 +34,10 @@ struct ConsentView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
+                Text(UICopy.permissionPrimer)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
                 if model.library.storage.isLow {
                     Text(UICopy.lowSpaceConsentNote)
                         .font(.footnote)

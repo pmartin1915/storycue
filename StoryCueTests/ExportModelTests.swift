@@ -132,15 +132,66 @@ final class ExportModelTests: XCTestCase {
         }
         XCTAssertTrue(FileManager.default.fileExists(atPath: result.directory.path))
 
-        await model.shareDismissed()
+        await model.shareDismissed(completed: true)
 
         XCTAssertFalse(FileManager.default.fileExists(atPath: result.directory.path))
         XCTAssertEqual(model.phase, .finished("Exported 2 videos."))
         XCTAssertTrue(fixture.library.exportingSessionIDs.isEmpty)
 
         // A second call is a no-op.
-        await model.shareDismissed()
+        await model.shareDismissed(completed: true)
         XCTAssertEqual(model.phase, .finished("Exported 2 videos."))
+    }
+
+    func testShareCancelledReturnsToChoosingAndDiscards() async throws {
+        let fixture = try await makeFixture(layout: [[savedOutcome], [savedOutcome]])
+        let model = fixture.model
+        model.start(.files)
+        await waitUntilSettled(model)
+        guard case let .sharing(result) = model.phase else {
+            return XCTFail("expected .sharing, got \(model.phase)")
+        }
+
+        await model.shareDismissed(completed: false)
+
+        XCTAssertEqual(model.phase, .choosing)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: result.directory.path))
+        XCTAssertTrue(fixture.library.exportingSessionIDs.isEmpty)
+        XCTAssertTrue(model.canExport)
+    }
+
+    func testShareDismissedWithoutVerdictTreatedAsCancelled() async throws {
+        let fixture = try await makeFixture(layout: [[savedOutcome]])
+        let model = fixture.model
+        model.start(.files)
+        await waitUntilSettled(model)
+        guard case let .sharing(result) = model.phase else {
+            return XCTFail("expected .sharing, got \(model.phase)")
+        }
+
+        await model.shareDismissed(completed: nil)
+
+        XCTAssertEqual(model.phase, .choosing)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: result.directory.path))
+        XCTAssertTrue(fixture.library.exportingSessionIDs.isEmpty)
+    }
+
+    func testVerdictDuringWaitWinsOverNil() async throws {
+        let fixture = try await makeFixture(layout: [[savedOutcome], [savedOutcome]])
+        let model = fixture.model
+        model.start(.files)
+        await waitUntilSettled(model)
+        guard case .sharing = model.phase else {
+            return XCTFail("expected .sharing, got \(model.phase)")
+        }
+
+        let waiting = Task { await model.shareDismissed(completed: nil) }
+        try? await Task.sleep(for: .milliseconds(100))
+        await model.shareDismissed(completed: true)
+        await waiting.value
+
+        XCTAssertEqual(model.phase, .finished("Exported 2 videos."))
+        XCTAssertTrue(fixture.library.exportingSessionIDs.isEmpty)
     }
 
     func testPhotosExportFinishesWithCount() async throws {
