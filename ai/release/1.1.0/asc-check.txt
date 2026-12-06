@@ -1,0 +1,14 @@
+VERSION 1.1.0  id=0aba9ee6-8cbc-4bca-9b24-6ba55b9e7d87  state=PREPARE_FOR_SUBMISSION  releaseType=AFTER_APPROVAL  first_release=False
+
+PASS  releaseType AFTER_APPROVAL (want AFTER_APPROVAL)
+PASS  build 17.1 (id 5e91f262-c267-4463-9774-bd972bbf7e80) VALID expired=False
+PASS  TestFlight What to Test: 289 chars
+PASS  [en-US] What's New 407 chars: 'Sharing is clearer: cancelling the share sheet takes you back to your '
+PASS  [en-US] APP_IPHONE_67: 5 shots
+PASS  review contact set: True
+PASS  review notes 1251 chars (truth is checked by hand)
+PASS  age rating socialMedia=False (appInfo d2cdc635 PREPARE_FOR_SUBMISSION)
+
+NOT CHECKED (console only, verify by eye): App Privacy published, Regulated Medical Device declaration, whether the review notes are still TRUE, What's New house voice.
+
+release check: no FAIL lines.

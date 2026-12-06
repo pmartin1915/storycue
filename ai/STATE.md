@@ -1,9 +1,9 @@
 # STATE: storycue (NOW)
 
-**Updated 2026-12-05.** Keep this to one screen. Update it in the same commit as any change of state, and replace lines rather than appending dated entries. Older state is in `ai/archive/STATE-through-2026-10-04.md`; handoffs live in `docs/HANDOFF-*.md` (newest: `docs/HANDOFF-2026-10-04-s6-icon-card.md`).
+**Updated 2026-12-06.** Keep this to one screen. Update it in the same commit as any change of state, and replace lines rather than appending dated entries. Older state is in `ai/archive/STATE-through-2026-10-04.md`; handoffs live in `docs/HANDOFF-*.md` (newest: `docs/HANDOFF-2026-10-04-s6-icon-card.md`).
 
 ## Critical path
-Tellfolk 1.0 is LIVE (READY_FOR_SALE since 2026-11-24, build 16.1; ASC checked 2026-12-05, nothing in review). Next version (1.1.0 proposed: PRs #19-#27 merged to main, none shipped yet) is held at the release-train hold gate for Perry's device checks that touch changed code (share-sheet Cancel, recorder text contrast). Owner: Perry clears, then `/release-train tellfolk 1.1.0`.
+Tellfolk 1.0 LIVE (build 16.1). 1.1.0 build 17.1 is VALID in TestFlight (release SHA `2b76f62`, deploy run 47678779396); ASC 1.1.0 record PREPARE_FOR_SUBMISSION with What's New, AFTER_APPROVAL. NOT submitted: waits for Perry's 5-item phone check ("clear 1.1.0"). Run log `ai/release/1.1.0/log.md`.
 
 ## Live workstreams
 | Stream | State | Next |
