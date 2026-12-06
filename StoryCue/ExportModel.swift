@@ -32,11 +32,7 @@ final class ExportModel {
 
     /// Record exists, deck resolves, the manifest is non-empty, and the library allows it.
     var canExport: Bool {
-        guard let record = library.record(id: sessionID),
-              record.deck != nil,
-              !record.manifest.isEmpty
-        else { return false }
-        return library.canStartExport(sessionID)
+        library.canExport(sessionID)
     }
 
     func start(_ destination: ExportDestination) {

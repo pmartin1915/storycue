@@ -44,18 +44,40 @@ enum DesignTokens {
         default: "text.bubble"
         }
     }
-    /// Translucent black behind text over the camera (≥ 7:1 white text over a white feed).
+    /// Translucent black behind text over the camera (white text over a pure-white feed: 8.52:1).
     static let overCameraFill = Color.black.opacity(0.7)
-    /// The recording pill: darker than system red so white text clears 4.5:1.
+    /// The recording pill: darker than system red so white text clears 4.5:1 (measured 5.86:1,
+    /// pinned by StyleLintTests.testOverCameraContrastRatios).
     static let recordingFill = Color(red: 0.78, green: 0.10, blue: 0.10)
     /// The recording pill in the last minute before the answer cap: amber with black ink
-    /// (about 12:1), always paired with the "1 min left" word.
+    /// (12.95:1), always paired with the "1 min left" word.
     static let capWarningFill = Color(red: 1.0, green: 0.76, blue: 0.03)
     static let capWarningInk = Color.black
+    /// Warning symbols (low space, export failed); always paired with words.
+    static let warningSymbol = Color.orange
     #if DEBUG
     static let demoBackdropTop = Color(red: 0.20, green: 0.13, blue: 0.09)
     static let demoBackdropBottom = Color(red: 0.06, green: 0.04, blue: 0.03)
     #endif
+}
+
+/// Quick scale dip while a control is pressed. Off under Reduce Motion (the label still
+/// dims, so the press is visible without movement).
+struct PressScaleStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .animation(reduceMotion ? nil : DesignTokens.Motion.fade, value: configuration.isPressed)
+    }
+}
+
+extension DesignTokens {
+    /// Recorder Done / Next / Skip hit area: larger than the 44 pt minimum (one-handed, nervous).
+    static let recorderTarget: CGFloat = 56
 }
 
 extension View {

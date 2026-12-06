@@ -82,6 +82,31 @@ final class StyleLintTests: XCTestCase {
         }
     }
 
+    /// comeup 2026-12-01 VF3: the over-camera colours, as numbers. The RGB values mirror
+    /// DesignTokens (the source check below fails if the tokens move without this test).
+    func testOverCameraContrastRatios() throws {
+        let white = RGB(red: 1, green: 1, blue: 1)
+        let black = RGB(red: 0, green: 0, blue: 0)
+        let recording = RGB(red: 0.78, green: 0.10, blue: 0.10)
+        let amber = RGB(red: 1.0, green: 0.76, blue: 0.03)
+        // 70% black over a pure-white feed composites to 30% grey.
+        let worstCaseBacking = RGB(red: 0.3, green: 0.3, blue: 0.3)
+        XCTAssertGreaterThanOrEqual(contrast(white, recording), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(black, amber), 7)
+        XCTAssertGreaterThanOrEqual(contrast(white, worstCaseBacking), 7)
+        let tokens = try String(
+            contentsOf: projectRoot.appendingPathComponent("StoryCue/DesignTokens.swift"),
+            encoding: .utf8
+        )
+        for literal in [
+            "Color(red: 0.78, green: 0.10, blue: 0.10)",
+            "Color(red: 1.0, green: 0.76, blue: 0.03)",
+            "Color.black.opacity(0.7)",
+        ] {
+            XCTAssertTrue(tokens.contains(literal), "token changed, update the contrast test: \(literal)")
+        }
+    }
+
     private func assertNoSourceMatch(
         literal: String,
         excluding excludedNames: Set<String> = []

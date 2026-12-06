@@ -93,7 +93,7 @@ struct ExportView: View {
             HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.m) {
                 Image(systemName: isFailure ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(isFailure ? Color.orange : Color.accentColor)
+                    .foregroundStyle(isFailure ? DesignTokens.warningSymbol : Color.accentColor)
                     .accessibilityHidden(true)
                 Text(message)
                     .font(.body)

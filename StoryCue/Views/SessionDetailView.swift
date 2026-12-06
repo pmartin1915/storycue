@@ -56,6 +56,10 @@ struct SessionDetailView: View {
                             Text(UICopy.completionBody)
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
+                            Button(UICopy.recordAnother) { model.finishedSessionID = nil }
+                                .font(.callout.weight(.semibold))
+                                .frame(minHeight: 44)
+                                .accessibilityIdentifier("recordAnotherButton")
                         }
                         .textCase(nil)   // inset-grouped headers uppercase by default
                         .foregroundStyle(.primary)
@@ -141,7 +145,7 @@ struct SessionDetailView: View {
     }
 
     private var canExportNow: Bool {
-        ExportModel(sessionID: sessionID, library: library, exporter: model.exporter).canExport
+        library.canExport(sessionID)
     }
 
     private func clipRow(_ clip: Clip, record: SessionRecord, isActive: Bool) -> some View {
