@@ -35,13 +35,13 @@ struct RecorderView: View {
         ZStack {
             previewBackdrop
 
-            VStack(spacing: 16) {
+            VStack(spacing: DesignTokens.Spacing.l) {
                 // The question card sits at the top or just above the controls (the user
                 // drags it off the subject's face); the controls never move.
                 questionArea
                 bannerRow
                 controlsRow
-                    .padding(.bottom, 24)
+                    .padding(.bottom, DesignTokens.Spacing.xl)
             }
             .padding(.horizontal)
             // Covered by the blocking overlay: VoiceOver must not walk the hidden recorder.
@@ -72,6 +72,7 @@ struct RecorderView: View {
                 }
                 .disabled(!presentation.canLeave)
                 .accessibilityLabel(UICopy.done)
+                .accessibilityHint(presentation.canLeave ? "" : UICopy.doneDisabledHint)
                 .accessibilityIdentifier("doneButton")
             }
             // Only while recording, so an empty item never leaves a glass bubble behind.
@@ -224,7 +225,7 @@ struct RecorderView: View {
         Button(action: toggleQuestionPosition) {
             Capsule()
                 .fill(.white.opacity(0.6))
-                .frame(width: 36, height: 5)
+                .frame(width: DesignTokens.Size.handleWidth, height: DesignTokens.Size.handleHeight)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -240,23 +241,27 @@ struct RecorderView: View {
             if movable { questionHandle }
             Text(UICopy.questionCounter(store.state.questionIndex, store.state.deck.questions.count))
                 .font(.footnote)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.white)
             Text(store.currentQuestion.text)
                 .font(.largeTitle.bold())
                 .fontDesign(DesignTokens.questionFontDesign)
+                // Wrap to full height so ViewThatFits falls back to its scroll branch instead
+                // of truncating the question (accessibility audit: "text clipped").
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.white)
             if let next = store.nextQuestionPreview {
                 Text(next.text)
                     .font(.callout)
                     .fontDesign(DesignTokens.questionFontDesign)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         // Translucent black backing: white text stays ≥7:1 even over a pure-white feed
-        // (70% black over white ≈ 8.5:1; 60% was only ≈ 5.7:1). Secondary lines use opaque-ish white, not .secondary, which
-        // is translucent gray and drops below 3:1 over a bright feed.
+        // (70% black over white ≈ 8.5:1; 60% was only ≈ 5.7:1). Secondary lines use plain white too (the audit flagged
+        // 85% white), not .secondary, which is translucent gray and drops below 3:1 over a
+        // bright feed.
         .background(DesignTokens.overCameraFill, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("questionPanel")
@@ -291,6 +296,7 @@ struct RecorderView: View {
             .padding(.vertical, 4)
             .background(nearsCap ? DesignTokens.capWarningFill : DesignTokens.recordingFill, in: Capsule())
             // The nav bar has a fixed height; past AX1 the pill would clip.
+            // shortcut: pill capped at AX1 while it lives in the nav bar; lifting it means moving it into content (ai/IDEAS.md C21)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(word), \(timerText)")
@@ -311,10 +317,10 @@ struct RecorderView: View {
         Text(text)
             .font(.callout)
             // Wrap, never truncate: the read-aloud banner quotes the consent line, and at AX5
-            // it was cut to "First, have them…" (review screenshot ax5-03-recorder). Capped
-            // at AX2 so the banner can't crowd out the question card.
+            // it was cut to "First, have them…" (review screenshot ax5-03-recorder). Not capped
+            // (HOUSE-STYLE 18); the question card yields by scrolling.
             .fixedSize(horizontal: false, vertical: true)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .multilineTextAlignment(.center)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding()
@@ -327,13 +333,12 @@ struct RecorderView: View {
     private var controlsRow: some View {
         if dynamicTypeSize.isAccessibilitySize {
             // Side by side, no spacer column: stacking cost the question card most of its
-            // height at AX5 (review screenshot ax5-03-recorder). Control labels cap at AX2;
-            // the question above still scales fully.
+            // height at AX5 (review screenshot ax5-03-recorder). Labels are not capped
+            // (HOUSE-STYLE 18): they wrap, and the question card scrolls to make room.
             HStack(spacing: DesignTokens.Spacing.l) {
                 primaryButton
                 advanceButton
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         } else {
             HStack(spacing: DesignTokens.Spacing.l) {
                 Color.clear
@@ -391,8 +396,8 @@ struct RecorderView: View {
             Text(advanceLabel(a))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.white)
-                .lineLimit(2)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, DesignTokens.Spacing.m)
                 .padding(.vertical, DesignTokens.Spacing.s)
                 .frame(minHeight: 44)
@@ -458,7 +463,7 @@ struct RecorderView: View {
             // 3-2-1 rolls like the rest of the recorder moves, instead of snapping.
             .contentTransition(.numericText(countsDown: true))
             .animation(reduceMotion ? nil : DesignTokens.Motion.morph, value: text)
-            .padding(32)
+            .padding(DesignTokens.Spacing.xxl)
             .background(DesignTokens.overCameraFill, in: Circle())
             .accessibilityIdentifier("countdown")
     }
