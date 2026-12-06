@@ -7,7 +7,7 @@ struct StorageBanner: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+                .foregroundStyle(DesignTokens.warningSymbol)
                 .accessibilityHidden(true)
             Text(UICopy.lowSpaceBanner(availableBytes))
                 .font(.callout)

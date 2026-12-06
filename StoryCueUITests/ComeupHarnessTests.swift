@@ -94,6 +94,53 @@ extension ComeupReviewTests {
         attachScreenshot(of: app, named: "comeup-05-ax5-recorder-reachable")
     }
 
+    /// D17: every pushed screen has a working way back. Walks deck picker -> consent -> back,
+    /// -> Recordings -> (a session) -> back -> back, and checks the recorder's Done is hittable
+    /// (the recorder hides the system back button on purpose; Done is its way out).
+    func testComeupBackRoutesWork() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-StoryCueDemo"]
+        app.launch()
+
+        let deck = app.descendants(matching: .any)["deck.grandparents"].firstMatch
+        guard waitForScreen(deck, named: "back: deck picker") else { return }
+
+        deck.tap()
+        let consentConfirm = app.buttons["consentConfirm"].firstMatch
+        guard waitForScreen(consentConfirm, named: "back: consent") else { return }
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        guard waitForScreen(deck, named: "back: deck picker after consent") else { return }
+
+        let library = app.buttons["libraryButton"].firstMatch
+        guard waitForScreen(library, named: "back: library button") else { return }
+        library.tap()
+        let session = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'session.'")
+        ).firstMatch
+        if session.waitForExistence(timeout: 5) {
+            session.tap()
+            XCTAssertTrue(
+                app.navigationBars.buttons.element(boundBy: 0).waitForExistence(timeout: 5),
+                "session detail has no back button"
+            )
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        attachScreenshot(of: app, named: "comeup-back-library")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        guard waitForScreen(deck, named: "back: deck picker after library") else { return }
+
+        deck.tap()
+        guard waitForScreen(consentConfirm, named: "back: consent again") else { return }
+        let loaded = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: consentConfirm)
+        wait(for: [loaded], timeout: 10)
+        consentConfirm.tap()
+        let done = app.buttons["doneButton"].firstMatch
+        guard waitForScreen(done, named: "back: recorder Done") else { return }
+        XCTAssertTrue(done.isHittable, "recorder Done is not hittable")
+        XCTAssertGreaterThanOrEqual(done.frame.height, 44, "recorder Done target is under 44 pt")
+        attachScreenshot(of: app, named: "comeup-back-recorder")
+    }
+
     private func audit(_ app: XCUIApplication, screen: String) throws {
         try app.performAccessibilityAudit { issue in
             let element = issue.element.map { "\($0.elementType.rawValue) id=\($0.identifier) label=\($0.label)" } ?? "?"

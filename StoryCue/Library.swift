@@ -509,6 +509,16 @@ final class Library {
             && !deletingSessionIDs.contains(sessionID)
     }
 
+    /// Whether the session's Export button should be enabled: a record with a deck and a
+    /// non-empty manifest that the library lets export. A plain query, no model built.
+    func canExport(_ sessionID: UUID) -> Bool {
+        guard let record = record(id: sessionID),
+              record.deck != nil,
+              !record.manifest.isEmpty
+        else { return false }
+        return canStartExport(sessionID)
+    }
+
     func canStartExport(_ sessionID: UUID) -> Bool {
         isLoaded
             && sessionID != activeSessionID

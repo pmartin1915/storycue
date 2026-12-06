@@ -167,6 +167,7 @@ enum UICopy {
     static func completionTitle(_ n: Int) -> String {
         n == 1 ? "You recorded 1 answer" : "You recorded \(n) answers"
     }
+    static let recordAnother = "Record another"
     static let completionBody = "They're saved on this iPhone. Tap play to watch one."
     static let playbackAudioBusy = "Tellfolk can't play sound right now. Close other apps that are playing audio, then try again."
     static let captionExpandHint = "Shows the whole question."

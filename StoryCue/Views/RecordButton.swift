@@ -24,7 +24,7 @@ struct RecordButton: View {
                                 ? DesignTokens.RecordButton.squareRadius
                                 : DesignTokens.RecordButton.dot / 2
                         )
-                        .fill(Color.red)
+                        .fill(DesignTokens.recordingFill)
                         .frame(
                             width: isSquare
                                 ? DesignTokens.RecordButton.square
@@ -58,6 +58,7 @@ struct RecordButton: View {
                 )
                 .contentShape(Circle())
             }
+            .buttonStyle(PressScaleStyle())
             .disabled(primary == .saving || primary == .unavailable)
             .accessibilityLabel(label)
             .accessibilityIdentifier("recordButton")

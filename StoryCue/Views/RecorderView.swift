@@ -70,6 +70,8 @@ struct RecorderView: View {
                     cancelCountdown()
                     Task { await model.endSession() }
                 }
+                .frame(minWidth: DesignTokens.recorderTarget, minHeight: DesignTokens.recorderTarget)
+                .contentShape(Rectangle())
                 .disabled(!presentation.canLeave)
                 .accessibilityLabel(UICopy.done)
                 .accessibilityHint(presentation.canLeave ? "" : UICopy.doneDisabledHint)
@@ -249,6 +251,9 @@ struct RecorderView: View {
                 // of truncating the question (accessibility audit: "text clipped").
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.white)
+                // A short fade when the question changes; none under Reduce Motion.
+                .contentTransition(.opacity)
+                .animation(reduceMotion ? nil : DesignTokens.Motion.fade, value: store.currentQuestion.text)
             if let next = store.nextQuestionPreview {
                 Text(next.text)
                     .font(.callout)
@@ -400,10 +405,10 @@ struct RecorderView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, DesignTokens.Spacing.m)
                 .padding(.vertical, DesignTokens.Spacing.s)
-                .frame(minHeight: 44)
+                .frame(minHeight: DesignTokens.recorderTarget)
                 .background(DesignTokens.overCameraFill, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .disabled(a == .disabled)
         .accessibilityLabel(advanceLabel(a))
     }
