@@ -283,6 +283,69 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(store.captureAvailability, .unavailable)
     }
 
+    // MARK: - retryCapture
+
+    /// Drives the store to .unavailable through a failed recreate, then clears the stub.
+    private func makeUnavailableStore() async -> (store: SessionStore, mock: MockCaptureService) {
+        let fixture = await makeStore()
+        fixture.store.start()
+        await fixture.mock.setStubRecreateError(.deviceUnavailable)
+        await fixture.mock.simulate(.mediaServicesReset)
+        await fixture.store.waitForIdleEffects()
+        XCTAssertEqual(fixture.store.captureAvailability, .unavailable)
+        await fixture.mock.setStubRecreateError(nil)
+        return (fixture.store, fixture.mock)
+    }
+
+    func testRetryCaptureFromUnavailableBecomesReady() async {
+        let (store, mock) = await makeUnavailableStore()
+        let before = await mock.recreateCount
+
+        await store.retryCapture()
+
+        let after = await mock.recreateCount
+        XCTAssertEqual(after - before, 1)
+        XCTAssertEqual(store.captureAvailability, .ready)
+        XCTAssertFalse(store.isRetryingCapture)
+    }
+
+    func testRetryCaptureFailureStaysUnavailable() async {
+        let (store, mock) = await makeUnavailableStore()
+        await mock.setStubRecreateError(.deviceUnavailable)
+
+        await store.retryCapture()
+
+        XCTAssertEqual(store.captureAvailability, .unavailable)
+        XCTAssertFalse(store.isRetryingCapture)
+    }
+
+    func testRetryCaptureIgnoredWhenNotUnavailable() async {
+        let fixture = await makeStore()
+        fixture.store.start()
+        await fixture.store.prepareCapture()
+        XCTAssertEqual(fixture.store.captureAvailability, .ready)
+
+        await fixture.store.retryCapture()
+
+        let recreateCount = await fixture.mock.recreateCount
+        XCTAssertEqual(recreateCount, 0)
+        XCTAssertEqual(fixture.store.captureAvailability, .ready)
+    }
+
+    func testConcurrentRetriesRecreateOnce() async {
+        let (store, mock) = await makeUnavailableStore()
+        let before = await mock.recreateCount
+        await mock.setStubRecreateDelay(0.3)
+
+        async let first: Void = store.retryCapture()
+        async let second: Void = store.retryCapture()
+        _ = await (first, second)
+
+        let after = await mock.recreateCount
+        XCTAssertEqual(after - before, 1)
+        XCTAssertEqual(store.captureAvailability, .ready)
+    }
+
     // MARK: - Segment cap (the store owns time)
 
     func testTickPastCapSendsSegmentCapOnce() async {
