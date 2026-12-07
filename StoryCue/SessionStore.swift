@@ -134,8 +134,28 @@ final class SessionStore {
 
     // MARK: - Events, ticks, effects
 
+    /// Short text about why the last unexpected stop happened, shown under the banner so a
+    /// phone check can read it. Cleared when a new segment starts.
+    private(set) var captureDiagnostic: String?
+
     func send(_ event: SessionEvent) {
         let (newState, effects) = SessionMachine.reduce(state, event)
+        if case let .paused(reason) = newState.phase, state.phase != newState.phase {
+            switch reason {
+            case .runtimeError, .mediaServicesReset, .outputEndedUnexpectedly:
+                let capture = self.capture
+                Task { [weak self] in
+                    let text = await capture.lastDiagnostic()
+                    guard let self, let text else { return }
+                    self.captureDiagnostic = text
+                }
+            default:
+                break
+            }
+        }
+        if case .recording = newState.phase, state.phase != newState.phase {
+            captureDiagnostic = nil
+        }
         state = newState
         pendingEffects.append(contentsOf: effects)
         consumeEffectsIfNeeded()
@@ -265,6 +285,7 @@ final class SessionStore {
                 if (error as? CaptureServiceError) == .notAuthorized {
                     captureAvailability = .notAuthorized
                 }
+                captureDiagnostic = (await capture.lastDiagnostic()) ?? "start failed: \(error)"
                 // Capture never started, so no finish callback will ever arrive. Report the
                 // segment as finished-and-failed directly: from .recording(id) the reducer's
                 // early-completion branch pauses without requesting a stop; from

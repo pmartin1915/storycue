@@ -5,6 +5,8 @@ import Foundation
 /// have one file to read. No string literal shown to the user outside this file.
 enum UICopy {
     static let appTitle = "Tellfolk"
+    static let titleTagline = "Record your family's stories"
+    static func captureDetails(_ detail: String) -> String { "Details: \(detail)" }
     static let deckPickerTitle = "Choose a deck"
     static func questionCount(_ n: Int) -> String { "\(n) questions" }
     static func deckTeaser(_ deckID: String) -> String {

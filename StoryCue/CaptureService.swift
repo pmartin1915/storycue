@@ -45,6 +45,12 @@ enum CaptureServiceEvent: Sendable, Equatable {
     case runtimeError, mediaServicesReset
 }
 
+extension CaptureService {
+    /// What the service last saw go wrong (error domain/code, whether the session was
+    /// running), for the recorder's "Details" line. Default: nothing to report.
+    func lastDiagnostic() async -> String? { nil }
+}
+
 enum CaptureServiceError: Error, Sendable {
     case deviceUnavailable
     /// Camera authorization is not `.authorized` — distinct from deviceUnavailable so the
