@@ -59,7 +59,9 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
-        UILaunchScreen: {}
+        # Same terracotta as the in-app title screen, so launch flows into it without a flash.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         # The whole app is portrait in 1.0 (S2a portrait lock).
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

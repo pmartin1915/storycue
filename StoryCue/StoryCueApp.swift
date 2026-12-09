@@ -21,9 +21,12 @@ struct StoryCueApp: App {
                 .preferredColorScheme(Self.isDark ? .dark : nil)
                 .modifier(AccessibilitySizeModifier(isEnabled: Self.isAX5))
                 .task { await model.library.load() }
+                // UI tests and screenshots (`-StoryCueDemo`) go straight to the app.
+                .modifier(TitleScreenModifier(isEnabled: !model.isDemo))
             #else
             RootView(model: model)
                 .task { await model.library.load() }
+                .modifier(TitleScreenModifier(isEnabled: true))
             #endif
         }
     }

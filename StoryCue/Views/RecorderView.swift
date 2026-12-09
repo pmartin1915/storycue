@@ -315,6 +315,13 @@ struct RecorderView: View {
     private var bannerRow: some View {
         if let text = bannerString(presentation.banner) {
             bannerText(text)
+            if case .paused = presentation.banner, let detail = store.captureDiagnostic {
+                Text(UICopy.captureDetails(detail))
+                    .font(.caption)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("captureDiagnostic")
+            }
         }
     }
 

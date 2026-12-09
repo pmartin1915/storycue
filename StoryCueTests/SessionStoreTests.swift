@@ -136,6 +136,7 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertTrue(stopped.isEmpty, "nothing was recording, so nothing to stop")
         let orphans = try await fixture.ledger.orphanedEntries()
         XCTAssertTrue(orphans.isEmpty, "the failed start must not leave a .writing entry")
+        XCTAssertNotNil(store.captureDiagnostic, "a failed start says why, so the phone check can read it")
     }
 
     func testStartFailureNotAuthorizedSetsAvailability() async {

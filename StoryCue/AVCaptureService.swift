@@ -44,6 +44,8 @@ actor AVCaptureService: CaptureService {
     private var captureInterruptionBeganTask: Task<Void, Never>?
     private var captureInterruptionEndedTask: Task<Void, Never>?
     private var runtimeErrorTask: Task<Void, Never>?
+    /// Last thing that went wrong, as short text the recorder can show ("Details: ...").
+    private var diagnostic: String?
 
     init(segmentDirectory: URL) {
         self.segmentDirectory = segmentDirectory
@@ -187,13 +189,28 @@ actor AVCaptureService: CaptureService {
         session.startRunning()
     }
 
+    func lastDiagnostic() async -> String? { diagnostic }
+
     func startSegment(id: UUID, for questionID: String) async throws {
         if !configured {
             try await configureSession()
         }
         guard let output = movieFileOutput, let delegate = recordingDelegate else {
+            diagnostic = "start: no output configured"
             throw CaptureServiceError.deviceUnavailable
         }
+        // startRecording on a session that is not running yet ends the file at once with
+        // an error. Give a just-started session up to 2 s to come up before giving up.
+        var waits = 0
+        while !session.isRunning && waits < 20 {
+            try? await Task.sleep(for: .milliseconds(100))
+            waits += 1
+        }
+        guard session.isRunning else {
+            diagnostic = "start: camera session not running"
+            throw CaptureServiceError.deviceUnavailable
+        }
+        diagnostic = nil
         // SegmentFiles never creates directories; the injected directory is created here
         // if missing.
         try FileManager.default.createDirectory(at: segmentDirectory, withIntermediateDirectories: true)
@@ -272,10 +289,20 @@ actor AVCaptureService: CaptureService {
     private func handleRecordingFinished(url: URL, error: Error?) {
         guard let segmentID = SegmentFiles.segmentID(from: url) else { return }
 
-        guard error != nil else {
+        guard let error else {
             continuation.yield(.segmentFinished(segmentID: segmentID, outcome: .saved(url: url)))
             return
         }
+
+        // AVCaptureMovieFileOutput can report an error for a file that DID finish (disk
+        // limit, duration limit); the key says so. Treat that as saved, not as a failure.
+        let nsError = error as NSError
+        if (nsError.userInfo[AVErrorRecordingSuccessfullyFinishedKey] as? Bool) == true,
+           FileManager.default.fileExists(atPath: url.path) {
+            continuation.yield(.segmentFinished(segmentID: segmentID, outcome: .saved(url: url)))
+            return
+        }
+        diagnostic = "finish: \(nsError.domain) \(nsError.code), session running \(session.isRunning)"
 
         // The concrete meaning of "the file is kept even when the callback reports an
         // error": kept is decided by whether the partial file actually exists on disk.
@@ -321,6 +348,7 @@ actor AVCaptureService: CaptureService {
 
     private func handleRuntimeError(error: AVError?) {
         guard let error else { return }
+        diagnostic = "runtime: \(error.code.rawValue) (\(error.localizedDescription))"
         if error.code == .mediaServicesWereReset {
             continuation.yield(.mediaServicesReset)
         } else {
