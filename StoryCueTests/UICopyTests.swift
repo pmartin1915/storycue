@@ -65,4 +65,13 @@ final class UICopyTests: XCTestCase {
         XCTAssertEqual(UICopy.completionTitle(1), "You recorded 1 answer")
         XCTAssertEqual(UICopy.completionTitle(2), "You recorded 2 answers")
     }
+
+    /// The UI harness (RecorderHarnessTests) keys on this exact phrase and on the Details prefix.
+    /// Unverified until a simulator run.
+    func testUnexpectedStopCopyAndDetailsPrefixAreStable() {
+        for reason in [SegmentEndReason.runtimeError, .mediaServicesReset, .outputEndedUnexpectedly] {
+            XCTAssertTrue(UICopy.pausedBanner(reason).contains("stopped unexpectedly"), "\(reason)")
+        }
+        XCTAssertEqual(UICopy.captureDetails("start failed"), "Details: start failed")
+    }
 }
