@@ -6,52 +6,56 @@ struct ConsentView: View {
     let deck: Deck
     let model: AppModel
 
+    @Environment(\.paper) private var paper
     @State private var isBeginning = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
                 Text(UICopy.consentTitle)
-                    .font(.largeTitle.bold())
+                    .font(.largeTitle)
+                    .serif()
+                    .accessibilityAddTraits(.isHeader)
 
                 Text(UICopy.consentBody)
                     .font(.body)
 
-                // The read-aloud line, in a quoted callout.
-                HStack(alignment: .firstTextBaseline) {
+                // The line to read aloud, large enough to hand the phone over.
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                     Image(systemName: "quote.opening")
-                        .foregroundStyle(.tint)
+                        .font(.title)
+                        .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
                     Text(UICopy.readAloudCallout)
-                        .font(.title3)
-                        .fontDesign(DesignTokens.questionFontDesign)
+                        .font(.title)
+                        .serif()
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding()
+                .padding(DesignTokens.Spacing.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
+                .background(paper.wash, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
 
-                Text(UICopy.privacyNote)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                PrivacyLine()
 
                 Text(UICopy.permissionPrimer)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.callout)
+                    .foregroundStyle(DesignTokens.sub)
 
                 if model.library.storage.isLow {
                     Text(UICopy.lowSpaceConsentNote)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .font(.callout)
+                        .foregroundStyle(DesignTokens.sub)
                 }
             }
-            .padding()
+            .foregroundStyle(DesignTokens.ink)
+            .padding(DesignTokens.Spacing.l)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             Button {
                 isBeginning = true
                 Task {
                     await model.beginSession(deck: deck)
-                    // Done/Finish pops back to this screen, so the button must re-enable.
+                    // Reached again by going back, so the button must re-enable.
                     isBeginning = false
                 }
             } label: {
@@ -69,9 +73,10 @@ struct ConsentView: View {
             .disabled(isBeginning || !model.library.isLoaded)
             .accessibilityLabel(UICopy.consentConfirm)
             .accessibilityIdentifier("consentConfirm")
-            .padding(DesignTokens.Spacing.l)
-            .background(.bar)
+            .footer(paper)
         }
+        .onPaper(paper)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle(deck.title)
         .navigationBarTitleDisplayMode(.inline)
     }

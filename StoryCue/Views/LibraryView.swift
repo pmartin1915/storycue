@@ -5,8 +5,10 @@ import SwiftUI
 /// the confirmation.
 struct LibraryView: View {
     let model: AppModel
+    /// The empty state's way on: the Decks tab.
+    let chooseDeck: () -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.paper) private var paper
     @State private var pendingSessionDelete: UUID?
     @State private var pendingClipDelete: RecoveredClip?
 
@@ -22,11 +24,12 @@ struct LibraryView: View {
                         DeckRowLabel(deckID: "", title: UICopy.libraryTitle) {
                             Text(UICopy.sessionSubtitle(.now, count: 3))
                                 .font(.callout)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(DesignTokens.sub)
                         }
                     }
                 }
                 .redacted(reason: .placeholder)
+                .listRowBackground(paper.card)
                 .accessibilityHidden(true)
             }
             if !recovered.isEmpty {
@@ -39,6 +42,7 @@ struct LibraryView: View {
                 } footer: {
                     Text(UICopy.recoveredExplainer)
                 }
+                .listRowBackground(paper.wash)
             }
 
             if !library.sessions.isEmpty {
@@ -47,6 +51,7 @@ struct LibraryView: View {
                         sessionRow(record)
                     }
                 }
+                .listRowBackground(paper.card)
             }
 
             Section {
@@ -57,6 +62,9 @@ struct LibraryView: View {
                 ))
             }
         }
+        .foregroundStyle(DesignTokens.ink)
+        .scrollContentBackground(.hidden)
+        .onPaper(paper)
         .overlay {
             if library.isLoaded && library.sessions.isEmpty && recovered.isEmpty {
                 ContentUnavailableView {
@@ -64,12 +72,12 @@ struct LibraryView: View {
                 } description: {
                     Text(UICopy.libraryEmptyBody)
                 } actions: {
-                    Button(UICopy.libraryEmptyAction) { dismiss() }
+                    Button(UICopy.libraryEmptyAction, action: chooseDeck)
                         .primaryAction()
                 }
             }
         }
-        .navigationTitle(UICopy.libraryTitle)
+        .serifTitle(UICopy.libraryTitle)
         .onAppear { library.refreshStorage() }
         .confirmationDialog(
             UICopy.deleteSessionConfirm,
@@ -120,12 +128,13 @@ struct LibraryView: View {
         }
         return VStack(alignment: .leading, spacing: 8) {
             Text(record?.deckTitle ?? "")
-                .font(.title2)
+                .font(.title3.weight(.semibold))
+                .serif()
             Text(counter)
                 .font(.body)
             Text(clip.segment.startedAt.formatted(date: .abbreviated, time: .shortened))
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignTokens.sub)
             VStack(spacing: 8) {
                 Button(UICopy.keep) {
                     Task {
@@ -154,7 +163,7 @@ struct LibraryView: View {
             DeckRowLabel(deckID: record.deckID, title: record.deckTitle) {
                 Text(UICopy.sessionSubtitle(record.startedAt, count: record.manifest.count))
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(DesignTokens.sub)
             }
         }
         .accessibilityIdentifier("session.\(record.deckID)")

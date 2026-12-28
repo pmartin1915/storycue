@@ -64,6 +64,8 @@ final class UICopyTests: XCTestCase {
     func testCompletionTitlePlural() {
         XCTAssertEqual(UICopy.completionTitle(1), "You recorded 1 answer")
         XCTAssertEqual(UICopy.completionTitle(2), "You recorded 2 answers")
+        XCTAssertTrue(UICopy.completionBody(1).hasPrefix("It's saved"))
+        XCTAssertTrue(UICopy.completionBody(2).hasPrefix("They're saved"))
     }
 
     /// The UI harness (RecorderHarnessTests) keys on this exact phrase and on the Details prefix.

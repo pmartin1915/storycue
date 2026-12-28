@@ -82,6 +82,23 @@ final class StyleLintTests: XCTestCase {
         }
     }
 
+    /// Every text colour on every ground it can sit on, cream and white, light and dark.
+    func testWordsReadOnEveryPaper() throws {
+        for ground in ["Paper", "PaperWhite", "Card", "CardWhite", "Wash", "WashWhite"] {
+            let back = try assetColors(named: ground)
+            for words in ["Ink", "Sub", "AccentColor", "SafeGreen"] {
+                let front = try assetColors(named: words)
+                for luminosity in Luminosity.allCases {
+                    let ratio = contrast(
+                        try XCTUnwrap(front[luminosity]),
+                        try XCTUnwrap(back[luminosity])
+                    )
+                    XCTAssertGreaterThanOrEqual(ratio, 4.5, "\(words) on \(ground), \(luminosity.rawValue)")
+                }
+            }
+        }
+    }
+
     /// comeup 2026-12-01 VF3: the over-camera colours, as numbers. The RGB values mirror
     /// DesignTokens (the source check below fails if the tokens move without this test).
     func testOverCameraContrastRatios() throws {

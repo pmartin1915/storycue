@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220">
+<path fill="#cb9b70" d="M0 0h360v220H0z"/><path fill="#ffe4ab" d="M0 0h116v167H0z"/>
+<path stroke="#fff5d1" stroke-width="9" d="M46 0v168M0 66h115"/><path fill="#e2bd87" d="M78 0h50l-4 167H62Q102 95 78 0"/>
+<path fill="#73503b" d="M262 0h98v163h-98z"/><path fill="#966344" d="M262 63h98v8h-98zm0 76h98v9h-98z"/>
+<path stroke="#bc7450" stroke-width="12" d="M280 63V10m52 53 12-46m-37 122V88"/><path stroke="#cca663" stroke-width="9" d="M294 63V19m29 120V80m14 59 10-53"/><path stroke="#526556" stroke-width="15" d="M310 63V7m-21 132V95"/>
+<path fill="#8e482f" d="M0 220v-44Q40 137 105 151T246 150Q345 142 360 177v43"/>
+<path fill="#284d45" d="M51 220q8-57 96-69h65q80 9 97 69"/><path fill="#d28b63" d="M152 120v40l29 39 30-39v-40"/>
+<path fill="#fff0cc" d="M145 148l36 49-39-15-14-25zm70 0-34 49 39-15 12-25z"/>
+<path fill="none" stroke="#e5b664" stroke-width="2" d="M143 166q37 78 74 0"/>
+<g><path fill="#b3a18c" d="M123 113C84 84 100 35 122 29Q139-3 187 4Q243 0 251 48Q273 80 232 119Z"/>
+<g fill="#de976d"><ellipse cx="129" cy="101" rx="12" ry="18"/><ellipse cx="231" cy="101" rx="12" ry="18"/></g>
+<path fill="#f0b58a" d="M125 62Q178-12 235 61L229 111Q225 145 191 158Q159 165 135 127Z"/>
+<path fill="#db9467" d="M203 39q41 67-6 116 29-12 34-47l5-53z"/>
+<path fill="#fff1d7" d="M119 99Q118 64 170 46L196 28Q216 55 234 68L234 93Q273 45 224 19Q185-12 133 17Q86 39 119 99"/>
+<g fill="none" stroke-linecap="round"><path stroke="#dcc9ae" stroke-width="4" d="M118 66Q128 41 172 28M130 37Q151 17 174 18M215 24l22 26"/>
+<path stroke="#815a48" stroke-width="4" d="M139 77q11-6 23-2m34 0q13-5 23 2"/>
+<path stroke="#422e26" stroke-width="3" d="M144 92q9-6 17 0m38 0q9-6 16 0"/>
+<path stroke="#b66b50" stroke-width="2" d="M180 92l-6 17q4 4 11 2M160 111q-9 5-10 14m50-13 8 10m-63-18-7 4m77-4 7 4"/>
+<path stroke="#613a2b" stroke-width="3" fill="#fff5cd" fill-opacity=".13" d="M130 84q20-6 40 0 2 23-19 20-19 0-21-20m60 0q20-6 40 0-2 21-21 20-19 1-19-20m-20 3q10-5 20 0"/></g>
+<path fill="#983f35" d="M160 123q20 6 40-1-17 26-40 1"/><path fill="#ffefcd" d="M164 124q17 4 32-1-14 13-32 1"/>
+<g fill="#ffeabe"><circle cx="125" cy="117" r="5"/><circle cx="235" cy="117" r="5"/></g></g></svg>

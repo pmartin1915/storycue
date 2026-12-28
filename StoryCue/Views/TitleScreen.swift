@@ -8,8 +8,10 @@ struct TitleScreen: View {
         ZStack {
             Color("LaunchBackground").ignoresSafeArea()
             VStack(spacing: DesignTokens.Spacing.m) {
+                TellfolkMark(wave: Color("LaunchBackground"))
+                    .frame(width: DesignTokens.Size.thumbnail, height: DesignTokens.Size.thumbnail)
                 Text(UICopy.appTitle)
-                    .font(.largeTitle.bold())
+                    .font(.largeTitle.bold().italic())
                     .fontDesign(DesignTokens.questionFontDesign)
                 Text(UICopy.titleTagline)
                     .font(.title3)

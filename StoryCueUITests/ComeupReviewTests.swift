@@ -14,7 +14,7 @@ final class ComeupReviewTests: XCTestCase {
         app.launchArguments = ["-StoryCueDemo"]
         app.launch()
 
-        let libraryButton = app.buttons["libraryButton"].firstMatch
+        let libraryButton = app.recordingsTab
         guard waitForScreen(libraryButton, named: "comeup deck picker") else { return }
         let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: libraryButton)
         wait(for: [enabled], timeout: 10)

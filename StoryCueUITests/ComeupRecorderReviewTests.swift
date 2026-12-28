@@ -11,6 +11,7 @@ extension ComeupReviewTests {
         let grandparentsDeck = app.descendants(matching: .any)["deck.grandparents"].firstMatch
         guard waitForScreen(grandparentsDeck, named: "comeup-03 deck picker") else { return }
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "comeup-03 consent") else { return }
         let loaded = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: consentConfirm)
