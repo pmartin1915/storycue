@@ -6,6 +6,7 @@ import SwiftUI
 struct ExportView: View {
     @Bindable var model: ExportModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.paper) private var paper
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isRunning: Bool {
@@ -25,7 +26,9 @@ struct ExportView: View {
                 content
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .foregroundStyle(DesignTokens.ink)
             }
+            .onPaper(paper)
             .navigationTitle(UICopy.exportTitle)
             .navigationBarTitleDisplayMode(.inline)
         }

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import StoryCue
 
@@ -35,11 +36,11 @@ final class DeckDataTests: XCTestCase {
         }
     }
 
-    func testDeckSymbolsAreDistinct() {
-        let symbols = Deck.v1Decks.map { DesignTokens.deckSymbol($0.id) }
-        let defaultSymbol = DesignTokens.deckSymbol("unknown-deck")
-        XCTAssertEqual(Set(symbols).count, 5)
-        XCTAssertTrue(symbols.allSatisfy { $0 != defaultSymbol })
+    func testDeckDrawingsAreDistinct() {
+        let drawings = Deck.v1Decks.compactMap { DesignTokens.deckArt($0.id) }
+        XCTAssertEqual(Set(drawings).count, 5)
+        XCTAssertTrue(drawings.allSatisfy { UIImage(named: $0) != nil })
+        XCTAssertNil(DesignTokens.deckArt("unknown-deck"))
     }
 
     func testEachV1DeckHasBetweenEightAndTwelveQuestions() {

@@ -6,15 +6,16 @@ struct RecordButton: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.paper) private var paper
 
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
             Button(action: action) {
                 ZStack {
                     Circle()
-                        .fill(DesignTokens.overCameraFill)
+                        .fill(paper.card)
                     Circle()
-                        .strokeBorder(.white, lineWidth: DesignTokens.RecordButton.ringWidth)
+                        .strokeBorder(DesignTokens.ink, lineWidth: DesignTokens.RecordButton.ringWidth)
 
                     switch primary.glyph {
                     case .dot, .square:
@@ -39,17 +40,11 @@ struct RecordButton: View {
                         )
                     case .spinner:
                         ProgressView()
-                            .tint(.white)
+                            .tint(DesignTokens.ink)
                     case .cancel:
-                        Circle()
-                            .fill(DesignTokens.overCameraFill)
-                            .frame(
-                                width: DesignTokens.RecordButton.dot,
-                                height: DesignTokens.RecordButton.dot
-                            )
                         Image(systemName: "xmark")
                             .font(.title2.bold())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(DesignTokens.ink)
                     }
                 }
                 .frame(
@@ -65,10 +60,7 @@ struct RecordButton: View {
 
             Text(label)
                 .font(.footnote)
-                .foregroundStyle(.white)
-                .padding(.horizontal, DesignTokens.Spacing.s)
-                .padding(.vertical, DesignTokens.Spacing.xs)
-                .background(DesignTokens.overCameraFill, in: Capsule())
+                .foregroundStyle(DesignTokens.ink)
                 .accessibilityHidden(true)
         }
     }

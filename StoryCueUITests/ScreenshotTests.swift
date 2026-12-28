@@ -19,6 +19,7 @@ final class ScreenshotTests: XCTestCase {
 
         // 02-consent: the Grandparents consent card.
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "02-consent (Grandparents consent)") else { return }
         attachScreenshot(of: app, named: "02-consent")
@@ -32,24 +33,12 @@ final class ScreenshotTests: XCTestCase {
         wait(for: [ready], timeout: 10)
         attachScreenshot(of: app, named: "03-recorder")
 
-        // 04-library: Recordings, through the deck picker's libraryButton. Done lands on the
-        // consent card or straight on the deck picker (the recorder is a root-level
-        // destination; CI run 37083268083 never showed the consent card), so accept either
-        // and go back once more only from the consent card.
+        // 04-library: the Recordings tab. Done with nothing recorded lands on the consent card or
+        // on Decks, so back out until the tabs are there.
         app.buttons["doneButton"].firstMatch.tap()
-        let libraryButton = app.buttons["libraryButton"].firstMatch
-        // A main-actor poll, not an NSPredicate block: the elements are main-actor isolated.
-        // Each `exists` is a round trip to the app, so the loop needs no sleep.
-        let deadline = Date().addingTimeInterval(10)
-        while !libraryButton.exists && !consentConfirm.exists && Date() < deadline {}
-        guard libraryButton.exists || consentConfirm.exists else {
-            XCTFail("Screen 04-library (deck picker or consent after Done) did not appear within 10 seconds")
-            return
-        }
-        if !libraryButton.exists {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
-        guard waitForScreen(libraryButton, named: "04-library (deck picker toolbar)") else { return }
+        let libraryButton = app.recordingsTab
+        app.popToRoot()
+        guard waitForScreen(libraryButton, named: "04-library (tab)") else { return }
         libraryButton.tap()
         let grandparentsSession = app.descendants(matching: .any)["session.grandparents"].firstMatch
         guard waitForScreen(grandparentsSession, named: "04-library (Recordings)") else { return }
@@ -72,6 +61,7 @@ final class ScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "dark-01-decks")
 
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "dark-02-consent (Grandparents consent)") else { return }
         attachScreenshot(of: app, named: "dark-02-consent")
@@ -83,26 +73,9 @@ final class ScreenshotTests: XCTestCase {
         wait(for: [ready], timeout: 10)
         attachScreenshot(of: app, named: "dark-03-recorder")
 
-        // Drag the question card off the subject's face: it follows the finger and stays where
-        // it is let go. Dragging far past the controls parks it at the bottom of its travel.
-        let questionPanel = app.descendants(matching: .any)["questionPanel"].firstMatch
-        guard waitForScreen(questionPanel, named: "dark-04-question-bottom (question card)") else { return }
-        let panelTopBefore = questionPanel.frame.minY
-        let grab = questionPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        grab.press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-        let panelTopBottom = questionPanel.frame.minY
-        XCTAssertGreaterThan(panelTopBottom, panelTopBefore + 100, "question card did not move down")
-
-        // Free positioning: a short drag up leaves it between the two ends, not snapped.
-        let regrab = questionPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        regrab.press(forDuration: 0.2, thenDragTo: regrab.withOffset(CGVector(dx: 0, dy: -80)))
-        let panelTopMiddle = questionPanel.frame.minY
-        XCTAssertLessThan(panelTopMiddle, panelTopBottom - 40, "question card did not follow the drag up")
-        XCTAssertGreaterThan(panelTopMiddle, panelTopBefore + 40, "question card snapped to the top")
-
-        // Park it at the bottom again for the review shot.
-        let last = questionPanel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        last.press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        // The next question, under the picture. The workflow expects this name (it dates from the
+        // draggable card).
+        app.buttons["Skip"].firstMatch.tap()
         attachScreenshot(of: app, named: "dark-04-question-bottom")
     }
 
@@ -116,6 +89,7 @@ final class ScreenshotTests: XCTestCase {
         attachScreenshot(of: app, named: "ax5-01-decks")
 
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "ax5-02-consent (Grandparents consent)") else { return }
         attachScreenshot(of: app, named: "ax5-02-consent")
@@ -126,14 +100,6 @@ final class ScreenshotTests: XCTestCase {
         let ready = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: recordButton)
         wait(for: [ready], timeout: 10)
         attachScreenshot(of: app, named: "ax5-03-recorder")
-
-        // At AX5 the card usually fills the area and scrolls, so it has no handle. When it
-        // does fit, the handle button moves it.
-        let handle = app.buttons["questionHandle"].firstMatch
-        if handle.waitForExistence(timeout: 2) {
-            handle.tap()
-            attachScreenshot(of: app, named: "ax5-04-question-bottom")
-        }
     }
 
     /// Waits up to 10 s for the screen's anchor element and fails naming the screen.

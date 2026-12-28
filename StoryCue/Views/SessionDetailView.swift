@@ -10,6 +10,7 @@ struct SessionDetailView: View {
     var showsCompletion: Bool = false
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.paper) private var paper
     @State private var exportModel: ExportModel?
     @State private var showDeleteSessionConfirm = false
     @State private var pendingClipDelete: RecoveredClip?
@@ -26,8 +27,12 @@ struct SessionDetailView: View {
                 Text(UICopy.sessionGone)
                     .font(.body)
                     .padding()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .foregroundStyle(DesignTokens.ink)
+        .onPaper(paper)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle(library.record(id: sessionID)?.deckTitle ?? UICopy.libraryTitle)
         .navigationBarTitleDisplayMode(.inline)
         // Only the post-recording screen celebrates; opening a session from Recordings doesn't.
@@ -46,28 +51,30 @@ struct SessionDetailView: View {
             Section {
                 ForEach(shownClips, id: \.questionID) { clip in
                     clipRow(clip, record: record, isActive: isActive)
+                        .listRowBackground(paper.card)
                 }
             } header: {
                 if showsCompletion {
                     if record.manifest.count > 0 {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(UICopy.completionTitle(record.manifest.count))
-                                .font(.title3.bold())
+                                .font(.title)
+                                .serif()
                             Text(UICopy.completionBody)
                                 .font(.callout)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(DesignTokens.sub)
                             Button(UICopy.recordAnother) { model.finishedSessionID = nil }
                                 .font(.callout.weight(.semibold))
                                 .frame(minHeight: 44)
                                 .accessibilityIdentifier("recordAnotherButton")
                         }
                         .textCase(nil)   // inset-grouped headers uppercase by default
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(DesignTokens.ink)
                     }
                 } else {
                     Text(UICopy.sessionSummary(record.startedAt, count: record.manifest.count))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignTokens.sub)
                         .textCase(nil)
                 }
             }
@@ -78,18 +85,22 @@ struct SessionDetailView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .disabled(!library.canDelete(sessionID))
             }
+            .listRowBackground(paper.card)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(UICopy.export) {
-                    exportModel = ExportModel(
-                        sessionID: sessionID,
-                        library: library,
-                        exporter: model.exporter
-                    )
-                }
-                .disabled(!canExportNow)
+        .scrollContentBackground(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                exportModel = ExportModel(
+                    sessionID: sessionID,
+                    library: library,
+                    exporter: model.exporter
+                )
+            } label: {
+                Text(UICopy.export).frame(maxWidth: .infinity)
             }
+            .primaryAction()
+            .disabled(!canExportNow)
+            .footer(paper)
         }
         .sheet(
             isPresented: Binding(
@@ -144,6 +155,14 @@ struct SessionDetailView: View {
         }
     }
 
+    private var isDemo: Bool {
+        #if DEBUG
+        model.isDemo
+        #else
+        false
+        #endif
+    }
+
     private var canExportNow: Bool {
         library.canExport(sessionID)
     }
@@ -156,14 +175,23 @@ struct SessionDetailView: View {
         // The camera owns the audio session while its session is active, so a still-open
         // session's rows get no play button. Sources come from the export manifest rules.
         let sources = playbackSources(for: record, questionID: clip.questionID, in: model.segmentDirectory)
-        return HStack(alignment: .top, spacing: 12) {
+        return HStack(alignment: .top, spacing: DesignTokens.Spacing.m) {
+            if let first = sources.first, !isActive {
+                Button {
+                    playing = PlayableAnswer(questionID: clip.questionID)
+                } label: {
+                    AnswerThumbnail(source: first, deckID: record.deckID, isDemo: isDemo)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(counter.map(UICopy.playAnswerLabel) ?? UICopy.playAnswer)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 if let position {
                     Text(UICopy.questionCounter(position.index, position.count))
                         .font(.callout)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignTokens.sub)
                     Text(position.text)
-                        .font(.body)
+                        .font(.title3)
                         .fontDesign(DesignTokens.questionFontDesign)
                 } else {
                     Text(UICopy.unknownQuestion)
@@ -172,24 +200,13 @@ struct SessionDetailView: View {
                 if hasKeptFailure {
                     Text(UICopy.mayBeIncomplete)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignTokens.sub)
                 }
                 if !isActive {
                     ForEach(undecided, id: \.id) { segment in
                         undecidedControls(RecoveredClip(sessionID: sessionID, segment: segment), counter: counter)
                     }
                 }
-            }
-            if !sources.isEmpty && !isActive {
-                Button {
-                    playing = PlayableAnswer(questionID: clip.questionID)
-                } label: {
-                    Image(systemName: "play.circle.fill")
-                        .font(.title)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(counter.map(UICopy.playAnswerLabel) ?? UICopy.playAnswer)
             }
         }
         .padding(.vertical, 4)
@@ -199,7 +216,7 @@ struct SessionDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(UICopy.recoveredUndecided)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignTokens.sub)
             Button(UICopy.keep) {
                 Task {
                     await library.keep(clip)

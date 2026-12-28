@@ -10,14 +10,7 @@ struct RecorderView: View {
     @State private var countdown: Int?
     @State private var countdownTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Where the question card rests, as a distance down from the top of its slot. Not
-    /// persisted: RootView gives each session a fresh RecorderView, so every session starts
-    /// with the card at the top.
-    @State private var questionRestOffset: CGFloat = 0
-    @State private var dragTranslation: CGFloat = 0
-    @State private var questionSlotHeight: CGFloat = 0
-    @State private var questionCardHeight: CGFloat = 0
-    @State private var questionDrops = 0          // haptic trigger: one tick per deliberate move
+    @Environment(\.paper) private var paper
 
     private var store: SessionStore { session.store }
 
@@ -33,15 +26,16 @@ struct RecorderView: View {
 
     var body: some View {
         ZStack {
-            previewBackdrop
+            paper.page.ignoresSafeArea()
 
-            VStack(spacing: DesignTokens.Spacing.l) {
-                // The question card sits at the top or just above the controls (the user
-                // drags it off the subject's face); the controls never move.
+            VStack(spacing: DesignTokens.Spacing.m) {
+                // The camera gets the room the question and the controls leave. The question sits
+                // under the picture, so it never covers a face.
+                cameraPicture
                 questionArea
                 bannerRow
                 controlsRow
-                    .padding(.bottom, DesignTokens.Spacing.xl)
+                    .padding(.bottom, DesignTokens.Spacing.s)
             }
             .padding(.horizontal)
             // Covered by the blocking overlay: VoiceOver must not walk the hidden recorder.
@@ -51,19 +45,15 @@ struct RecorderView: View {
             if presentation.blocking != .none {
                 blockingOverlay
             }
-
-            if let countdownText = presentation.countdownText {
-                countdownOverlay(countdownText)
-            }
         }
         .sensoryFeedback(Haptics.recordToggle, trigger: presentation.primary) { old, new in
             (old == .pause) != (new == .pause)
         }
         .sensoryFeedback(Haptics.step, trigger: store.state.questionIndex)
-        .sensoryFeedback(Haptics.step, trigger: questionDrops)
         .task { store.startTicker() }
         .onDisappear { cancelCountdown() }
         .navigationBarBackButtonHidden(true)
+        .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button(UICopy.done) {
@@ -88,7 +78,6 @@ struct RecorderView: View {
         .onChange(of: scenePhase) { old, new in
             if new != .active {
                 cancelCountdown()
-                dragTranslation = 0     // an interrupted drag may never reach onEnded
             }
             if let event = ScenePhaseMapping.event(from: old, to: new) {
                 store.send(event)
@@ -134,140 +123,122 @@ struct RecorderView: View {
         }
     }
 
-    /// The camera feed, or — demo mode only (the simulator has no camera) — a soft dark
-    /// warm gradient so the recorder screenshot doesn't show a black void.
-    #if DEBUG
-    @ViewBuilder
-    private var previewBackdrop: some View {
-        if model.isDemo {
-            LinearGradient(
-                colors: [
-                    DesignTokens.demoBackdropTop,
-                    DesignTokens.demoBackdropBottom,
-                ],
-                startPoint: .top,
-                endPoint: .bottom
+    // MARK: - Camera
+
+    /// The whole upright picture, uncropped, so what is in the frame is what is recorded. A red
+    /// edge while the camera is writing.
+    private var cameraPicture: some View {
+        preview
+            .aspectRatio(9.0 / 16.0, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
+            .overlay {
+                if presentation.showsRecordingDot {
+                    RoundedRectangle(cornerRadius: DesignTokens.Radius.card)
+                        .strokeBorder(DesignTokens.recordingFill, lineWidth: DesignTokens.Size.recordingRing)
+                }
+            }
+            .overlay {
+                if let countdownText = presentation.countdownText {
+                    countdownOverlay(countdownText)
+                }
+            }
+            .frame(
+                maxWidth: .infinity,
+                minHeight: DesignTokens.Size.cameraMinHeight,
+                maxHeight: .infinity
             )
-            .ignoresSafeArea()
+    }
+
+    /// The camera feed, or, in demo mode only (the simulator has no camera), a drawn stand-in.
+    @ViewBuilder
+    private var preview: some View {
+        #if DEBUG
+        if model.isDemo {
+            Color.black.overlay { Image("DemoPortrait").resizable().scaledToFill() }
         } else {
             CameraPreview(source: session.capture.previewSource)
-                .ignoresSafeArea()
         }
-    }
-    #else
-    private var previewBackdrop: some View {
+        #else
         CameraPreview(source: session.capture.previewSource)
-            .ignoresSafeArea()
+        #endif
     }
-    #endif
 
-    // MARK: - Question panel
+    // MARK: - Question
 
-    /// The card at its natural height when it fits, so it can sit anywhere in the slot; in a
-    /// ScrollView when it doesn't (largest accessibility sizes on a small screen), so it can
-    /// never push Record/Next off screen. Only the fitting card takes the drag: inside the
-    /// ScrollView a drag would fight scrolling, so there the handle button moves it.
+    /// At its natural height when it fits; in a ScrollView when it doesn't (largest accessibility
+    /// sizes), so it can never push Record or Next off screen.
     private var questionArea: some View {
         ViewThatFits(in: .vertical) {
-            // The slot fills the space above the controls; the card is pinned to its top and
-            // offset down by where the user left it. (Spacers around the area did not work:
-            // the area's layout priority took all the free space and the Spacer got 0.)
-            questionPanel(movable: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { questionCardHeight = $0 }
-                .offset(y: questionOffset)
-                .gesture(questionDrag)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { questionSlotHeight = $0 }
-                // Keep the resting spot inside the travel, so the next drag starts where the
-                // card actually is.
-                .onChange(of: questionTravel) { _, _ in
-                    questionRestOffset = clampedQuestionOffset(questionRestOffset)
-                }
-            // A card this tall fills the whole area, so there is nowhere to move it: no handle.
+            questionPanel
             ScrollView {
-                questionPanel(movable: false)
+                questionPanel
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         .layoutPriority(1)
     }
 
-    /// How far the card can travel: the slot minus the card. Shrinks when a banner appears or
-    /// the next question is longer, and every offset below is clamped to it.
-    private var questionTravel: CGFloat { max(0, questionSlotHeight - questionCardHeight) }
-
-    private func clampedQuestionOffset(_ y: CGFloat) -> CGFloat { min(max(y, 0), questionTravel) }
-
-    private var questionOffset: CGFloat { clampedQuestionOffset(questionRestOffset + dragTranslation) }
-
-    /// In the lower half of its travel: the handle offers "to top", otherwise "to bottom".
-    private var questionIsLow: Bool { questionTravel > 0 && questionOffset > questionTravel / 2 }
-
-    /// Follows the finger anywhere in the slot and stays where it is let go.
-    private var questionDrag: some Gesture {
-        DragGesture(minimumDistance: 8)
-            .onChanged { value in
-                dragTranslation = value.translation.height
+    /// One mark per question: told, now, still to come. The counter below says it in words.
+    private var steps: some View {
+        HStack(spacing: DesignTokens.Spacing.xs) {
+            ForEach(store.state.deck.questions.indices, id: \.self) { index in
+                Capsule()
+                    .fill(index <= store.state.questionIndex ? Color.accentColor : DesignTokens.line)
+                    .opacity(index < store.state.questionIndex ? 0.5 : 1)
+                    .frame(height: DesignTokens.Size.stepHeight)
             }
-            .onEnded { value in
-                questionRestOffset = clampedQuestionOffset(questionRestOffset + value.translation.height)
-                dragTranslation = 0
-                questionDrops += 1
-            }
-    }
-
-    private func toggleQuestionPosition() {
-        withAnimation(reduceMotion ? nil : DesignTokens.Motion.morph) {
-            questionRestOffset = questionIsLow ? 0 : questionTravel
         }
-        questionDrops += 1
+        .accessibilityHidden(true)
     }
 
-    private var questionHandle: some View {
-        Button(action: toggleQuestionPosition) {
-            Capsule()
-                .fill(.white.opacity(0.6))
-                .frame(width: DesignTokens.Size.handleWidth, height: DesignTokens.Size.handleHeight)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+    /// The line to read aloud belongs ON the recording, so it stays up through the first take.
+    private var readsAloud: Bool {
+        guard store.state.questionIndex == 0 else { return false }
+        let takes = store.state.clips.flatMap(\.segments).count
+        return presentation.showsRecordingDot ? takes <= 1 : takes == 0 && store.state.phase == .idle
+    }
+
+    private var readAloudCard: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+            Text(UICopy.readAloudLead)
+                .font(.callout)
+            Text(UICopy.readAloudCallout)
+                .font(.title2)
+                .serif()
         }
-        .buttonStyle(.plain)
-        .padding(.vertical, -8)              // 44 pt to touch, 28 pt of card height
-        .accessibilitySortPriority(-1)       // VoiceOver reads the question first
-        .accessibilityLabel(questionIsLow ? UICopy.moveQuestionToTop : UICopy.moveQuestionToBottom)
-        .accessibilityIdentifier("questionHandle")
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(DesignTokens.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DesignTokens.Spacing.m)
+        .background(paper.wash, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
     }
 
-    private func questionPanel(movable: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if movable { questionHandle }
+    private var questionPanel: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
+            steps
             Text(UICopy.questionCounter(store.state.questionIndex, store.state.deck.questions.count))
-                .font(.footnote)
-                .foregroundStyle(.white)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(DesignTokens.sub)
+            if readsAloud { readAloudCard }
             Text(store.currentQuestion.text)
-                .font(.largeTitle.bold())
-                .fontDesign(DesignTokens.questionFontDesign)
+                .font(readsAloud ? .title : .largeTitle)
+                .serif()
                 // Wrap to full height so ViewThatFits falls back to its scroll branch instead
                 // of truncating the question (accessibility audit: "text clipped").
                 .fixedSize(horizontal: false, vertical: true)
-                .foregroundStyle(.white)
+                .foregroundStyle(DesignTokens.ink)
                 // A short fade when the question changes; none under Reduce Motion.
                 .contentTransition(.opacity)
                 .animation(reduceMotion ? nil : DesignTokens.Motion.fade, value: store.currentQuestion.text)
-            if let next = store.nextQuestionPreview {
+            if !readsAloud, let next = store.nextQuestionPreview {
                 Text(next.text)
                     .font(.callout)
-                    .fontDesign(DesignTokens.questionFontDesign)
-                    .foregroundStyle(.white)
+                    .serif()
+                    .foregroundStyle(DesignTokens.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        // Translucent black backing: white text stays ≥7:1 even over a pure-white feed
-        // (70% black over white ≈ 8.5:1; 60% was only ≈ 5.7:1). Secondary lines use plain white too (the audit flagged
-        // 85% white), not .secondary, which is translucent gray and drops below 3:1 over a
-        // bright feed.
-        .background(DesignTokens.overCameraFill, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("questionPanel")
     }
@@ -313,12 +284,13 @@ struct RecorderView: View {
 
     @ViewBuilder
     private var bannerRow: some View {
-        if let text = bannerString(presentation.banner) {
+        // The read-aloud line is part of the question panel, large.
+        if presentation.banner != .readAloud, let text = bannerString(presentation.banner) {
             bannerText(text)
             if case .paused = presentation.banner, let detail = store.captureDiagnostic {
                 Text(UICopy.captureDetails(detail))
                     .font(.caption)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DesignTokens.sub)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("captureDiagnostic")
             }
@@ -333,10 +305,10 @@ struct RecorderView: View {
             // (HOUSE-STYLE 18); the question card yields by scrolling.
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.center)
-            .foregroundStyle(.white)
+            .foregroundStyle(DesignTokens.ink)
             .frame(maxWidth: .infinity)
-            .padding()
-            .background(DesignTokens.overCameraFill, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
+            .padding(DesignTokens.Spacing.m)
+            .background(paper.wash, in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card))
     }
 
     // MARK: - Controls
@@ -392,6 +364,8 @@ struct RecorderView: View {
 
     private var advanceButton: some View {
         let a = presentation.advance
+        // Moving on after an answer is the filled button; skipping one is the quiet one.
+        let isForward = a == .next || a == .finish
         return Button {
             switch a {
             case .skip:
@@ -407,13 +381,18 @@ struct RecorderView: View {
         } label: {
             Text(advanceLabel(a))
                 .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(isForward ? DesignTokens.onAccent : Color.accentColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, DesignTokens.Spacing.m)
                 .padding(.vertical, DesignTokens.Spacing.s)
                 .frame(minHeight: DesignTokens.recorderTarget)
-                .background(DesignTokens.overCameraFill, in: Capsule())
+                .background(isForward ? Color.accentColor : paper.card, in: Capsule())
+                .overlay {
+                    if !isForward {
+                        Capsule().strokeBorder(DesignTokens.line, lineWidth: DesignTokens.Size.hairline)
+                    }
+                }
         }
         .buttonStyle(PressScaleStyle())
         .disabled(a == .disabled)
@@ -482,11 +461,11 @@ struct RecorderView: View {
 
     // MARK: - Blocking overlay
 
-    /// Opaque black, covers preview and controls; the "Done" toolbar button is in the
+    /// Opaque, covers preview and controls; the "Done" toolbar button is in the
     /// navigation bar above this and stays usable when `canLeave`.
     @ViewBuilder
     private var blockingOverlay: some View {
-        Color.black
+        paper.page
             .ignoresSafeArea()
             .overlay {
                 // Centered when it fits; scrolls at the largest text sizes so the whole
@@ -509,21 +488,21 @@ struct RecorderView: View {
         case .preparing:
             VStack(spacing: DesignTokens.Spacing.l) {
                 ProgressView()
-                    .tint(.white)   // the default spinner is dark gray on this black in light mode
                 Text(UICopy.preparing)
                     .font(.body)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DesignTokens.ink)
             }
             .padding()
         case .notAuthorized:
             VStack(spacing: DesignTokens.Spacing.l) {
                 Text(UICopy.notAuthorizedTitle)
-                    .font(.title2.bold())
-                    .foregroundStyle(.white)
+                    .font(.title)
+                    .serif()
+                    .foregroundStyle(DesignTokens.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(UICopy.notAuthorizedBody)
                     .font(.body)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DesignTokens.ink)
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
@@ -540,12 +519,13 @@ struct RecorderView: View {
         case .unavailable:
             VStack(spacing: DesignTokens.Spacing.l) {
                 Text(UICopy.unavailableTitle)
-                    .font(.title2.bold())
-                    .foregroundStyle(.white)
+                    .font(.title)
+                    .serif()
+                    .foregroundStyle(DesignTokens.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(UICopy.unavailableBody)
                     .font(.body)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DesignTokens.ink)
                 Button {
                     Task { await store.retryCapture() }
                 } label: {

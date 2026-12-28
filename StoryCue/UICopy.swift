@@ -7,6 +7,7 @@ enum UICopy {
     static let appTitle = "Tellfolk"
     static let titleTagline = "Record your family's stories"
     static func captureDetails(_ detail: String) -> String { "Details: \(detail)" }
+    static let decksTab = "Decks"
     static let deckPickerTitle = "Choose a deck"
     static func questionCount(_ n: Int) -> String { "\(n) questions" }
     static func deckTeaser(_ deckID: String) -> String {
@@ -33,8 +34,6 @@ enum UICopy {
     static let consentConfirm = "We're ready"
 
     static func questionCounter(_ i: Int, _ n: Int) -> String { "Question \(i + 1) of \(n)" }
-    static let moveQuestionToBottom = "Move question to bottom"
-    static let moveQuestionToTop = "Move question to top"
 
     static let record = "Record"
     static let pause = "Pause"
@@ -49,7 +48,8 @@ enum UICopy {
     static let doneDisabledHint = "Stop recording first."
 
     /// Quotes the line itself: by the recorder, nobody remembers it from the consent card.
-    static var readAloudBanner: String { "First, have them read this aloud: \(readAloudCallout)" }
+    static let readAloudLead = "First, have them read this aloud:"
+    static var readAloudBanner: String { "\(readAloudLead) \(readAloudCallout)" }
     static let recordingIndicator = "Recording"
     static let noAudioBanner = "No microphone. Video will record without sound."
 
@@ -95,7 +95,6 @@ enum UICopy {
     static let unknownQuestion = "A question"
     static let unsortedRecordingsTitle = "Unsorted recordings"
 
-    static let libraryButton = "Recordings"
     static let libraryTitle = "Recordings"
     static let libraryEmptyTitle = "No recordings yet"
     static let libraryEmptyBody = "Your conversations will show up here."
@@ -125,6 +124,10 @@ enum UICopy {
     static let lowSpaceConsentNote = "Your iPhone is low on space. Free some up before a long conversation."
 
     static let recoveredHeader = "Recovered answers"
+    /// Home's card that leads to them.
+    static func recoveredCard(_ n: Int) -> String {
+        n == 1 ? "1 answer to keep or delete" : "\(n) answers to keep or delete"
+    }
     static let recoveredExplainer = "Tellfolk closed while these were recording. They may end early. Keep them or delete them."
     static let recoveredUndecided = "Recovered after Tellfolk closed. It may end early."
     static let keep = "Keep"
@@ -160,6 +163,19 @@ enum UICopy {
         n == 1 ? "1 part couldn't be read and was left out." : "\(n) parts couldn't be read and were left out."
     }
     static let flaggedNote = "Part of this export may be incomplete."
+
+    // MARK: - Settings (2026-12-27)
+
+    static let settingsTitle = "Settings"
+    static let paperTitle = "Background"
+    static func paperName(_ choice: PaperChoice) -> String {
+        switch choice {
+        case .cream: "Cream"
+        case .white: "White"
+        }
+    }
+    static let paperFootnote = "Dark mode follows your iPhone."
+    static let storageTitle = "Storage"
 
     // MARK: - S2c: in-app playback, completion
 

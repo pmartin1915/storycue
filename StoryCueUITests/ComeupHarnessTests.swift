@@ -44,6 +44,9 @@ extension ComeupReviewTests {
         try audit(app, screen: "deck picker")
 
         grandparentsDeck.tap()
+        guard waitForScreen(app.buttons["deckStart"].firstMatch, named: "audit deck page") else { return }
+        try audit(app, screen: "deck page")
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "audit consent") else { return }
         try audit(app, screen: "consent")
@@ -56,6 +59,12 @@ extension ComeupReviewTests {
         let ready = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: recordButton)
         wait(for: [ready], timeout: 10)
         try audit(app, screen: "recorder")
+
+        app.buttons["doneButton"].firstMatch.tap()
+        app.popToRoot()
+        app.tabBars.buttons["Settings"].firstMatch.tap()
+        guard waitForScreen(app.navigationBars["Settings"].firstMatch, named: "audit settings") else { return }
+        try audit(app, screen: "settings")
     }
 
     /// At AX5 the controls must stay on screen and the question card must not cover Record.
@@ -67,6 +76,7 @@ extension ComeupReviewTests {
         let grandparentsDeck = app.descendants(matching: .any)["deck.grandparents"].firstMatch
         guard waitForScreen(grandparentsDeck, named: "ax5 deck picker") else { return }
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "ax5 consent") else { return }
         XCTAssertTrue(consentConfirm.isHittable, "AX5: We're ready is not hittable")
@@ -94,8 +104,8 @@ extension ComeupReviewTests {
         attachScreenshot(of: app, named: "comeup-05-ax5-recorder-reachable")
     }
 
-    /// D17: every pushed screen has a working way back. Walks deck picker -> consent -> back,
-    /// -> Recordings -> (a session) -> back -> back, and checks the recorder's Done is hittable
+    /// D17: every pushed screen has a working way back. Walks deck picker -> deck -> consent -> back,
+    /// -> Recordings -> (a session) -> back -> Decks, and checks the recorder's Done is hittable
     /// (the recorder hides the system back button on purpose; Done is its way out).
     func testComeupBackRoutesWork() {
         let app = XCUIApplication()
@@ -106,13 +116,14 @@ extension ComeupReviewTests {
         guard waitForScreen(deck, named: "back: deck picker") else { return }
 
         deck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "back: consent") else { return }
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.popToRoot()
         guard waitForScreen(deck, named: "back: deck picker after consent") else { return }
 
-        let library = app.buttons["libraryButton"].firstMatch
-        guard waitForScreen(library, named: "back: library button") else { return }
+        let library = app.recordingsTab
+        guard waitForScreen(library, named: "back: Recordings tab") else { return }
         library.tap()
         let session = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'session.'")
@@ -126,10 +137,11 @@ extension ComeupReviewTests {
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
         attachScreenshot(of: app, named: "comeup-back-library")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tabBars.buttons["Decks"].firstMatch.tap()
         guard waitForScreen(deck, named: "back: deck picker after library") else { return }
 
         deck.tap()
+        app.passDeckPage()
         guard waitForScreen(consentConfirm, named: "back: consent again") else { return }
         let loaded = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: consentConfirm)
         wait(for: [loaded], timeout: 10)

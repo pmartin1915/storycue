@@ -9,7 +9,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "1"
     ALWAYS_SEARCH_USER_PATHS: NO
     DEVELOPMENT_TEAM: NN8F5WX25R
@@ -59,7 +59,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
-        # Same terracotta as the in-app title screen, so launch flows into it without a flash.
+        # Same brick red as the in-app title screen, so launch flows into it without a flash.
         UILaunchScreen:
           UIColorName: LaunchBackground
         # The whole app is portrait in 1.0 (S2a portrait lock).

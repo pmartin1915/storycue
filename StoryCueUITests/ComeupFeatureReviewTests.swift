@@ -11,6 +11,7 @@ extension ComeupReviewTests {
         let grandparentsDeck = app.descendants(matching: .any)["deck.grandparents"].firstMatch
         guard waitForScreen(grandparentsDeck, named: "comeup-06 deck picker") else { return }
         grandparentsDeck.tap()
+        app.passDeckPage()
         let consentConfirm = app.buttons["consentConfirm"].firstMatch
         guard waitForScreen(consentConfirm, named: "comeup-06 consent") else { return }
         let loaded = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: consentConfirm)
@@ -34,7 +35,7 @@ extension ComeupReviewTests {
         app.launchArguments = ["-StoryCueDemo"]
         app.launch()
 
-        let libraryButton = app.buttons["libraryButton"].firstMatch
+        let libraryButton = app.recordingsTab
         guard waitForScreen(libraryButton, named: "comeup-07 deck picker") else { return }
         let enabled = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: libraryButton)
         wait(for: [enabled], timeout: 10)

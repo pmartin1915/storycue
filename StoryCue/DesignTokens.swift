@@ -10,16 +10,21 @@ enum DesignTokens {
         static let xxl: CGFloat = 32
     }
     enum Radius {
-        static let card: CGFloat = 12      // cards, banners, callouts
-        static let tile: CGFloat = 10      // deck tiles
+        static let card: CGFloat = 18      // cards, banners, callouts, the camera picture
+        static let tile: CGFloat = 12      // small deck pictures and answer thumbnails
     }
     enum Motion {                          // nothing over 0.5 s
         static let morph = Animation.spring(duration: 0.3)
         static let fade = Animation.easeOut(duration: 0.2)
     }
     enum Size {
-        static let handleWidth: CGFloat = 36   // the question card's drag-handle capsule
-        static let handleHeight: CGFloat = 5
+        static let hairline: CGFloat = 1
+        static let deckArtWidth: CGFloat = 92
+        static let deckBanner: CGFloat = 150
+        static let stepHeight: CGFloat = 5       // one mark per question on the recorder
+        static let cameraMinHeight: CGFloat = 120
+        static let recordingRing: CGFloat = 4
+        static let thumbnail: CGFloat = 72
     }
     enum RecordButton {
         static let outer: CGFloat = 72
@@ -31,17 +36,32 @@ enum DesignTokens {
     /// The serif trial (design review row 6). Revert to `.default` in this one line.
     static let questionFontDesign: Font.Design = .serif
     static let onAccent = Color("OnAccent")
-    /// Deck tiles: one terracotta family, never a rainbow (WW-0103 disagreement 4).
-    static let tileFill = Color.accentColor.opacity(0.15)
-    static let tileSymbol = Color.accentColor
-    static func deckSymbol(_ deckID: String) -> String {
+    // Astra's colours (Perry's pick, 2026-12-27). The page, card and wash also come in white: see
+    // `PaperPalette`, chosen in Settings.
+    static let ink = Color("Ink")
+    static let sub = Color("Sub")
+    static let line = Color("Line")
+    static let safe = Color("SafeGreen")
+    /// The drawing for a deck; nil for anything that is not one of the five (recovered clips).
+    static func deckArt(_ deckID: String) -> String? {
         switch deckID {
-        case "grandparents": "house"
-        case "parents": "figure.2.and.child.holdinghands"
-        case "kids": "questionmark.bubble"
-        case "couples": "heart"
-        case "holiday-table": "fork.knife"
-        default: "text.bubble"
+        case "grandparents": "DeckGrandparents"
+        case "parents": "DeckParents"
+        case "kids": "DeckKids"
+        case "couples": "DeckCouples"
+        case "holiday-table": "DeckHolidayTable"
+        default: nil
+        }
+    }
+    /// The ground of each drawing, so a wide banner continues it.
+    static func deckGround(_ deckID: String) -> Color {
+        switch deckID {
+        case "grandparents": Color(red: 0.918, green: 0.765, blue: 0.467)
+        case "parents": Color(red: 0.706, green: 0.784, blue: 0.694)
+        case "kids": Color(red: 0.929, green: 0.702, blue: 0.604)
+        case "couples": Color(red: 0.780, green: 0.745, blue: 0.843)
+        case "holiday-table": Color(red: 0.827, green: 0.788, blue: 0.533)
+        default: Color("Wash")
         }
     }
     /// Translucent black behind text over the camera (white text over a pure-white feed: 8.52:1).
@@ -54,11 +74,7 @@ enum DesignTokens {
     static let capWarningFill = Color(red: 1.0, green: 0.76, blue: 0.03)
     static let capWarningInk = Color.black
     /// Warning symbols (low space, export failed); always paired with words.
-    static let warningSymbol = Color.orange
-    #if DEBUG
-    static let demoBackdropTop = Color(red: 0.20, green: 0.13, blue: 0.09)
-    static let demoBackdropBottom = Color(red: 0.06, green: 0.04, blue: 0.03)
-    #endif
+    static let warningSymbol = Color.accentColor
 }
 
 /// Quick scale dip while a control is pressed. Off under Reduce Motion (the label still
