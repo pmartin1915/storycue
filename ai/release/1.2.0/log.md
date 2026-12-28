@@ -1,6 +1,6 @@
 # 1.2.0 release log
 
-**Astra's look, for Perry to try on TestFlight. Not submitted.** Release SHA `8bd0f54` (PR #31). Deploy run 52255331303 (run 20, build 20.1).
+**Astra's look, for Perry to try on TestFlight. Not submitted.** Release SHA `8bd0f54` (PR #31). Deploy run 52255331303 (run 20); build 20.1 is VALID and in internal testing, build id `fd97f0a8-bfd7-4131-a560-7d7a5b79f3a9`.
 
 1.1.0 was held on 2026-12-08 for "Recording stopped unexpectedly" on Perry's phone. Its fix (PR #29, `1b5e5ae`) is in this build. Only a real recording on a phone can confirm it: the simulator uses a stand-in camera.
 
