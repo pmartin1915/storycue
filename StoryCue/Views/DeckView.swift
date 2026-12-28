@@ -3,7 +3,6 @@ import SwiftUI
 /// One deck, before the camera: what will be asked, so nobody is surprised by a question.
 struct DeckView: View {
     let deck: Deck
-    let model: AppModel
 
     @Environment(\.paper) private var paper
 
@@ -43,9 +42,7 @@ struct DeckView: View {
             .padding(.bottom, DesignTokens.Spacing.l)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            NavigationLink {
-                ConsentView(deck: deck, model: model)
-            } label: {
+            NavigationLink(value: RootView.Step.consent(deck.id)) {
                 Text(UICopy.consentTitle).frame(maxWidth: .infinity)
             }
             .primaryAction()

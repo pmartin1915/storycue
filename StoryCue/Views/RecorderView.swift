@@ -55,6 +55,7 @@ struct RecorderView: View {
         .task { store.startTicker() }
         .onDisappear { cancelCountdown() }
         .navigationBarBackButtonHidden(true)
+        .navigationBarTitleDisplayMode(.inline)   // no empty large-title band above the camera
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -331,7 +332,7 @@ struct RecorderView: View {
         } else {
             HStack(spacing: DesignTokens.Spacing.l) {
                 Color.clear
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: DesignTokens.Size.hairline)   // never takes height from the camera
                 primaryButton
                     .frame(maxWidth: .infinity)
                 advanceButton

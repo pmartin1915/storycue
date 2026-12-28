@@ -82,6 +82,7 @@ struct SessionDetailView: View {
                 Button(UICopy.deleteSession, role: .destructive) {
                     showDeleteSessionConfirm = true
                 }
+                .foregroundStyle(Color.accentColor)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .disabled(!library.canDelete(sessionID))
             }

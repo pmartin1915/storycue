@@ -6,6 +6,7 @@ struct RootView: View {
 
     @AppStorage(PaperChoice.key) private var paperChoice = PaperChoice.cream
     @State private var page = Page.decks
+    @State private var path: [Step] = []
 
     enum Page: Hashable { case decks, recordings, settings }
 
@@ -26,10 +27,6 @@ struct RootView: View {
             }
         }
         .environment(\.paper, paperChoice.palette)
-        // The recorder opens inside Decks; never leave it running behind another tab.
-        .onChange(of: model.active?.id) { _, id in
-            if id != nil { page = .decks }
-        }
         .overlay(alignment: .bottom) {
             if let toast = model.toast {
                 ToastView(text: toast.text)
@@ -49,28 +46,67 @@ struct RootView: View {
         }
     }
 
+    /// Decks' own way through: deck, consent, recorder, the finished recording. One path, because
+    /// pushing the recorder beside open links lost it (screenshots run, 2026-12-28): the session
+    /// began and the screen never came.
+    enum Step: Hashable {
+        case deck(Deck.ID)
+        case consent(Deck.ID)
+        case recorder(UUID)
+        case finished(UUID)
+    }
+
     private var decks: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             DeckPickerView(model: model, openRecordings: { page = .recordings })
-                .navigationDestination(
-                    isPresented: Binding(
-                        get: { model.active != nil },
-                        set: { _ in }
-                    )
-                ) {
-                    if let active = model.active {
-                        RecorderView(session: active, model: model)
-                            // A fresh view per session so its preview connects to the new
-                            // capture service instead of reusing the previous one's
-                            // (black) representable.
-                            .id(ObjectIdentifier(active.store))
+                .navigationDestination(for: Step.self) { step in
+                    switch step {
+                    case let .deck(id):
+                        if let deck = Self.deck(id) { DeckView(deck: deck) }
+                    case let .consent(id):
+                        if let deck = Self.deck(id) { ConsentView(deck: deck, model: model) }
+                    case let .recorder(id):
+                        if let active = model.active, active.id == id {
+                            RecorderView(session: active, model: model)
+                                // A fresh view per session so its preview connects to the new
+                                // capture service instead of reusing the previous one's
+                                // (black) representable.
+                                .id(ObjectIdentifier(active.store))
+                        }
+                    case let .finished(id):
+                        SessionDetailView(sessionID: id, model: model, showsCompletion: true)
                     }
                 }
-                .navigationDestination(item: $model.finishedSessionID) { id in
-                    SessionDetailView(sessionID: id, model: model, showsCompletion: true)
-                }
+        }
+        .onChange(of: model.active?.id) { _, id in
+            if let id {
+                page = .decks
+                showRecorder(id)
+            } else {
+                path = []   // back to the decks; a kept recording opens next
+            }
+        }
+        .onChange(of: model.finishedSessionID) { _, id in
+            if let id {
+                path = [.finished(id)]
+            } else {
+                path.removeAll { if case .finished = $0 { true } else { false } }
+            }
+        }
+        .onChange(of: path) { old, new in
+            // While a session is open its recorder is on screen, whatever popped it.
+            if let id = model.active?.id { showRecorder(id) }
+            if let id = model.finishedSessionID, old.contains(.finished(id)), !new.contains(.finished(id)) {
+                model.finishedSessionID = nil
+            }
         }
     }
+
+    private func showRecorder(_ id: UUID) {
+        if !path.contains(.recorder(id)) { path.append(.recorder(id)) }
+    }
+
+    private static func deck(_ id: Deck.ID) -> Deck? { Deck.v1Decks.first { $0.id == id } }
 }
 
 /// The confirmation capsule. Informs only: it never takes a tap.

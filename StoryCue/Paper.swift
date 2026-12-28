@@ -62,6 +62,22 @@ extension View {
             }
     }
 
+    /// A tab's large title in the book face.
+    func serifTitle(_ title: String) -> some View {
+        self
+            .navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .largeTitle) {
+                    Text(title)
+                        .font(.largeTitle)
+                        .serif()
+                        .foregroundStyle(DesignTokens.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+    }
+
     /// Page titles, questions and the family's own words.
     func serif() -> some View { fontDesign(DesignTokens.questionFontDesign) }
 }

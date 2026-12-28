@@ -87,6 +87,9 @@ final class ScreenshotTests: XCTestCase {
         let grandparentsDeck = app.descendants(matching: .any)["deck.grandparents"].firstMatch
         guard waitForScreen(grandparentsDeck, named: "ax5-01-decks (deck picker)") else { return }
         attachScreenshot(of: app, named: "ax5-01-decks")
+        app.swipeUp()   // the clock must stay readable over the scrolled page
+        attachScreenshot(of: app, named: "comeup-ax5-decks-scrolled")
+        app.swipeDown()
 
         grandparentsDeck.tap()
         app.passDeckPage()

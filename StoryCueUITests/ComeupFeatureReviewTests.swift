@@ -46,12 +46,16 @@ extension ComeupReviewTests {
 
         let delete = app.buttons["Delete recording"].firstMatch
         guard waitForScreen(delete, named: "comeup-07 session detail") else { return }
+        let row = delete.frame
         delete.tap()
-        // The confirmation dialog repeats the label; its button is the last match.
+        // The confirmation dialog repeats the label; its button is the one that is not the row.
         let matches = app.buttons.matching(NSPredicate(format: "label == %@", "Delete recording"))
         let dialogShown = expectation(for: NSPredicate(format: "count >= 2"), evaluatedWith: matches)
         wait(for: [dialogShown], timeout: 10)
-        matches.element(boundBy: matches.count - 1).tap()
+        attachScreenshot(of: app, named: "comeup-07-delete-dialog")
+        let confirm = matches.allElementsBoundByIndex.last { $0.frame != row && $0.isHittable }
+        guard let confirm else { return XCTFail("no Delete recording button in the dialog") }
+        confirm.tap()
 
         let toast = app.staticTexts["toast"].firstMatch
         guard waitForScreen(toast, named: "comeup-07 recording-deleted toast") else { return }

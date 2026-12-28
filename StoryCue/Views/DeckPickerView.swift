@@ -26,9 +26,7 @@ struct DeckPickerView: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, DesignTokens.Spacing.xs)
                 ForEach(Deck.v1Decks) { deck in
-                    NavigationLink {
-                        DeckView(deck: deck, model: model)
-                    } label: {
+                    NavigationLink(value: RootView.Step.deck(deck.id)) {
                         DeckCard(deck: deck)
                     }
                     .buttonStyle(CardPressStyle())
@@ -95,10 +93,10 @@ private struct DeckCard: View {
                     // Behind the words, so the drawing is always exactly as tall as they are.
                     .background(alignment: .leading) {
                         DeckArt(deckID: deck.id)
-                            .scaledToFill()
+                            .scaledToFit()
                             .frame(width: DesignTokens.Size.deckArtWidth)
                             .frame(maxHeight: .infinity)
-                            .clipped()
+                            .background(DesignTokens.deckGround(deck.id))
                     }
             }
         }

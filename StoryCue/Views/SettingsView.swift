@@ -40,7 +40,7 @@ struct SettingsView: View {
         .foregroundStyle(DesignTokens.ink)
         .scrollContentBackground(.hidden)
         .onPaper(paper)
-        .navigationTitle(UICopy.settingsTitle)
+        .serifTitle(UICopy.settingsTitle)
         .onAppear { library.refreshStorage() }
     }
 }

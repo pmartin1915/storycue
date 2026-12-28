@@ -77,7 +77,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .navigationTitle(UICopy.libraryTitle)
+        .serifTitle(UICopy.libraryTitle)
         .onAppear { library.refreshStorage() }
         .confirmationDialog(
             UICopy.deleteSessionConfirm,
