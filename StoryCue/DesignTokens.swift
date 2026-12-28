@@ -22,7 +22,9 @@ enum DesignTokens {
         static let deckArtWidth: CGFloat = 92
         static let deckBanner: CGFloat = 150
         static let stepHeight: CGFloat = 5       // one mark per question on the recorder
-        static let cameraMinHeight: CGFloat = 120
+        static let cameraMinHeight: CGFloat = 180
+        /// At accessibility text sizes the words and the buttons need the room more.
+        static let cameraMinHeightLargeText: CGFloat = 80
         static let recordingRing: CGFloat = 4
         static let thumbnail: CGFloat = 72
     }

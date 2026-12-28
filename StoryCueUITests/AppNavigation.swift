@@ -14,7 +14,9 @@ extension XCUIApplication {
 
     /// Back out to a tab's own page, where the tab bar is.
     func popToRoot() {
-        for _ in 0..<4 where !recordingsTab.waitForExistence(timeout: 2) {
+        for _ in 0..<4 {
+            // A hidden tab bar may still "exist", so ask whether it can be pressed.
+            if recordingsTab.waitForExistence(timeout: 2), recordingsTab.isHittable { return }
             navigationBars.buttons.element(boundBy: 0).tap()
         }
     }

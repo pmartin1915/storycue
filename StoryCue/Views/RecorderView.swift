@@ -33,7 +33,9 @@ struct RecorderView: View {
                 // under the picture, so it never covers a face.
                 cameraPicture
                 questionArea
-                bannerRow
+                // At accessibility sizes a banner can be taller than the phone, so it scrolls with
+                // the question and never pushes Record off the screen.
+                if !dynamicTypeSize.isAccessibilitySize { bannerRow }
                 controlsRow
                     .padding(.bottom, DesignTokens.Spacing.s)
             }
@@ -144,7 +146,9 @@ struct RecorderView: View {
             }
             .frame(
                 maxWidth: .infinity,
-                minHeight: DesignTokens.Size.cameraMinHeight,
+                minHeight: dynamicTypeSize.isAccessibilitySize
+                    ? DesignTokens.Size.cameraMinHeightLargeText
+                    : DesignTokens.Size.cameraMinHeight,
                 maxHeight: .infinity
             )
     }
@@ -191,12 +195,9 @@ struct RecorderView: View {
         .accessibilityHidden(true)
     }
 
-    /// The line to read aloud belongs ON the recording, so it stays up through the first take.
-    private var readsAloud: Bool {
-        guard store.state.questionIndex == 0 else { return false }
-        let takes = store.state.clips.flatMap(\.segments).count
-        return presentation.showsRecordingDot ? takes <= 1 : takes == 0 && store.state.phase == .idle
-    }
+    /// The line to read aloud belongs ON the recording, so it stays up for all of the first
+    /// question: a first take can fail or be cut short before anyone has read it.
+    private var readsAloud: Bool { store.state.questionIndex == 0 }
 
     private var readAloudCard: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
@@ -215,11 +216,15 @@ struct RecorderView: View {
 
     private var questionPanel: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
+            if dynamicTypeSize.isAccessibilitySize {
+                bannerRow
+                if readsAloud { readAloudCard }   // first, so it shows without scrolling
+            }
             steps
             Text(UICopy.questionCounter(store.state.questionIndex, store.state.deck.questions.count))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(DesignTokens.sub)
-            if readsAloud { readAloudCard }
+            if readsAloud, !dynamicTypeSize.isAccessibilitySize { readAloudCard }
             Text(store.currentQuestion.text)
                 .font(readsAloud ? .title : .largeTitle)
                 .serif()

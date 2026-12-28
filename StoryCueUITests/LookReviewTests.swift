@@ -23,6 +23,8 @@ extension ComeupReviewTests {
         guard waitForScreen(settings, named: "background: after relaunch") else { return }
         attachScreenshot(of: app, named: "comeup-decks-white-after-relaunch")
         settings.tap()
+        guard waitForScreen(white, named: "background: White after relaunch") else { return }
+        XCTAssertTrue(white.isSelected, "White was not saved across a relaunch")
         let cream = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Cream'")).firstMatch
         guard waitForScreen(cream, named: "background: Cream") else { return }
         cream.tap()
