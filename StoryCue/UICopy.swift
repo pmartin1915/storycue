@@ -186,7 +186,9 @@ enum UICopy {
         n == 1 ? "You recorded 1 answer" : "You recorded \(n) answers"
     }
     static let recordAnother = "Record another"
-    static let completionBody = "They're saved on this iPhone. Tap play to watch one."
+    static func completionBody(_ n: Int) -> String {
+        n == 1 ? "It's saved on this iPhone. Tap play to watch it." : "They're saved on this iPhone. Tap play to watch one."
+    }
     static let playbackAudioBusy = "Tellfolk can't play sound right now. Close other apps that are playing audio, then try again."
     static let captionExpandHint = "Shows the whole question."
     static let captionCollapseHint = "Shortens the question to one line."

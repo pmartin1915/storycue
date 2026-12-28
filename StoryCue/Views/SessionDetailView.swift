@@ -60,11 +60,13 @@ struct SessionDetailView: View {
                             Text(UICopy.completionTitle(record.manifest.count))
                                 .font(.title)
                                 .serif()
-                            Text(UICopy.completionBody)
+                            Text(UICopy.completionBody(record.manifest.count))
                                 .font(.callout)
                                 .foregroundStyle(DesignTokens.sub)
                             Button(UICopy.recordAnother) { model.finishedSessionID = nil }
                                 .font(.callout.weight(.semibold))
+                                .buttonStyle(.bordered)   // in a list header a plain button reads as a heading
+                                .foregroundStyle(Color.accentColor)
                                 .frame(minHeight: 44)
                                 .accessibilityIdentifier("recordAnotherButton")
                         }
