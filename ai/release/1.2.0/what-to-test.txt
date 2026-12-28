@@ -1,0 +1,11 @@
+Tellfolk has a new look. Please start with a real recording, because our automatic tests can only use a stand-in camera.
+
+1. RECORD (most important). Open Grandparents, tap Before you start, then We're ready. Record for about 30 seconds, tap Pause, then tap Done. The recording should open by itself. Play it and check the picture and the sound. If you see "Recording stopped unexpectedly", send a screenshot that includes the Details line under it.
+2. Record two questions in a row using Next question. Both answers should be saved.
+3. Is the question easy to read from where the other person sits? The question now sits under the camera picture, not on top of it.
+4. Settings, Background: try Cream and White, then close and reopen the app. Your choice should stay. Dark mode follows your iPhone.
+5. Move between Decks, Recordings and Settings. Every screen should have a way back.
+6. Delete a test recording. You should be asked first.
+
+What changed: new colors, type and deck drawings, three tabs at the bottom, a page for each deck showing its questions, and small pictures beside each answer.
+What did not change: the questions, your saved recordings, and how recording works. Recordings still stay on this phone. The app icon is still the old one.
