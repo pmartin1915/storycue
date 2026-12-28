@@ -27,6 +27,29 @@ struct RootView: View {
             }
         }
         .environment(\.paper, paperChoice.palette)
+        // On the tabs, not inside Decks: these must run whichever tab is showing.
+        .onChange(of: model.active?.id) { _, id in
+            if let id {
+                page = .decks
+                showRecorder(id)
+            } else {
+                path = []   // back to the decks; a kept recording opens next
+            }
+        }
+        .onChange(of: model.finishedSessionID) { _, id in
+            if let id {
+                path = [.finished(id)]
+            } else {
+                path.removeAll { if case .finished = $0 { true } else { false } }
+            }
+        }
+        .onChange(of: path) { old, new in
+            // While a session is open its recorder is on screen, whatever popped it.
+            if let id = model.active?.id { showRecorder(id) }
+            if let id = model.finishedSessionID, old.contains(.finished(id)), !new.contains(.finished(id)) {
+                model.finishedSessionID = nil
+            }
+        }
         .overlay(alignment: .bottom) {
             if let toast = model.toast {
                 ToastView(text: toast.text)
@@ -77,28 +100,6 @@ struct RootView: View {
                         SessionDetailView(sessionID: id, model: model, showsCompletion: true)
                     }
                 }
-        }
-        .onChange(of: model.active?.id) { _, id in
-            if let id {
-                page = .decks
-                showRecorder(id)
-            } else {
-                path = []   // back to the decks; a kept recording opens next
-            }
-        }
-        .onChange(of: model.finishedSessionID) { _, id in
-            if let id {
-                path = [.finished(id)]
-            } else {
-                path.removeAll { if case .finished = $0 { true } else { false } }
-            }
-        }
-        .onChange(of: path) { old, new in
-            // While a session is open its recorder is on screen, whatever popped it.
-            if let id = model.active?.id { showRecorder(id) }
-            if let id = model.finishedSessionID, old.contains(.finished(id)), !new.contains(.finished(id)) {
-                model.finishedSessionID = nil
-            }
         }
     }
 

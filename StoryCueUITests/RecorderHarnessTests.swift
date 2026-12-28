@@ -34,16 +34,24 @@ extension ComeupReviewTests {
         assertNoRecorderError(app, during: "recording")
         attachScreenshot(of: app, named: "comeup-harness-recording")
 
-        // Let a few seconds of "recording" pass, then Done (stop) and re-check.
+        // Let a few seconds of "recording" pass, pause (Done waits for that), then Done.
         Thread.sleep(forTimeInterval: 3)
         assertNoRecorderError(app, during: "recording after 3 s")
+        recordButton.tap()
         let done = app.buttons["doneButton"].firstMatch
-        guard waitForScreen(done, named: "harness Done button") else { return }
+        let canLeave = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: done)
+        wait(for: [canLeave], timeout: 10)
+        assertNoRecorderError(app, during: "paused")
+        attachScreenshot(of: app, named: "comeup-harness-paused")
         done.tap()
-        // Back on the deck picker or a saved-confirmation: either way the error copy must not show.
-        Thread.sleep(forTimeInterval: 1)
+
+        // The kept recording opens; Record another goes back to the decks.
+        let another = app.buttons["recordAnotherButton"].firstMatch
+        guard waitForScreen(another, named: "harness finished recording") else { return }
         assertNoRecorderError(app, during: "after Done")
         attachScreenshot(of: app, named: "comeup-harness-after-done")
+        another.tap()
+        guard waitForScreen(grandparentsDeck, named: "harness decks after Record another") else { return }
     }
 
     private func assertNoRecorderError(_ app: XCUIApplication, during phase: String) {

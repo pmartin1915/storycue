@@ -55,7 +55,7 @@ struct ConsentView: View {
                 isBeginning = true
                 Task {
                     await model.beginSession(deck: deck)
-                    // Done/Finish pops back to this screen, so the button must re-enable.
+                    // Reached again by going back, so the button must re-enable.
                     isBeginning = false
                 }
             } label: {
