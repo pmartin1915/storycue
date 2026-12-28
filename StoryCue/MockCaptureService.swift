@@ -51,7 +51,12 @@ actor MockCaptureService: CaptureService {
     nonisolated let events: AsyncStream<CaptureServiceEvent>
     private let continuation: AsyncStream<CaptureServiceEvent>.Continuation
 
-    init() {
+    /// Set only by the demo: a stop then writes a small file here and reports it saved, as the
+    /// real camera does. Unit tests leave it nil and report the finish themselves (`simulate`).
+    private let savesClipsIn: URL?
+
+    init(savesClipsIn: URL? = nil) {
+        self.savesClipsIn = savesClipsIn
         var continuation: AsyncStream<CaptureServiceEvent>.Continuation!
         let events = AsyncStream(CaptureServiceEvent.self, bufferingPolicy: .unbounded) { continuation = $0 }
         self.continuation = continuation
@@ -76,6 +81,11 @@ actor MockCaptureService: CaptureService {
     func stopSegment(_ segmentID: UUID) async {
         stoppedSegmentIDs.append(segmentID)
         callLog.append("stop:\(segmentID)")
+        if let savesClipsIn {
+            let url = SegmentFiles.url(for: segmentID, in: savesClipsIn)
+            try? Data([0x00, 0x01, 0x02, 0x03, 0x04]).write(to: url)
+            continuation.yield(.segmentFinished(segmentID: segmentID, outcome: .saved(url: url)))
+        }
     }
 
     func authorization() -> CaptureAuthorization {

@@ -124,7 +124,7 @@ final class AppModel {
 
         let model = AppModel(
             segmentDirectory: segmentDirectory,
-            makeCapture: { _ in MockCaptureService() },
+            makeCapture: { _ in MockCaptureService(savesClipsIn: segmentDirectory) },
             makeBackground: { UIKitBackgroundTaskRunner() },
             // The seed files are a few junk bytes; report a plausible clip size (only for files
             // that exist, so delete's "is it gone" check still works) and free space, so the
